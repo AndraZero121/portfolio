@@ -9,9 +9,9 @@ const EMAIL = "diandraanursasyabandira@proton.me";
 
 const SOCIALS = [
 	["GitHub", "github.com/AndraZero121", "https://github.com/AndraZero121"],
-	["Instagram", "@andrazero121", "https://instagram.com/notonlyandra"],
-	["Facebook", "andrazero121", "https://facebook.com/profile.php?id=61596337176226"],
-	["X", "@novahoshizora", "https://x.com/novarsitydigiind"],
+	["Instagram", "@notonlyandra", "https://instagram.com/notonlyandra"],
+	["Facebook", "Shiroyasha Kuroko", "https://facebook.com/profile.php?id=61596337176226"],
+	["X", "Nova Hoshizora", "https://x.com/novarsitydigiind"],
 	["YouTube", "@AndraZero121", "https://youtube.com/@AndraZero121"],
 ] as const;
 
