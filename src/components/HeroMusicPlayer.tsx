@@ -1,807 +1,1338 @@
-import { useState, useEffect, useRef, memo, useCallback } from 'react'
-import { motion } from 'motion/react'
 import {
-  Play,
-  Pause,
-  SkipBack,
-  SkipForward,
-  Shuffle,
-  Repeat,
-  Volume2,
-  VolumeX,
-  ExternalLink,
-  ChevronUp,
-  ChevronDown,
-} from 'lucide-react'
-import { getMusicTracksFn } from '#/server/music'
+	ChevronDown,
+	ChevronUp,
+	ExternalLink,
+	ListMusic,
+	Music,
+	Pause,
+	Play,
+	Repeat,
+	RotateCw,
+	Shuffle,
+	SkipBack,
+	SkipForward,
+	Volume2,
+	VolumeX,
+	X,
+} from "lucide-react";
+import {
+	AnimatePresence,
+	LayoutGroup,
+	motion,
+	useReducedMotion,
+} from "motion/react";
+import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
+import { EASE } from "#/lib/motion";
+import { getMusicTracksFn } from "#/server/music";
 
 export interface Track {
-  id: string
-  title: string
-  artist: string
-  jp?: string
+	id: string;
+	title: string;
+	artist: string;
+	jp?: string;
 }
 
-// 15 Lagu Pilihan Sesuai Urutan Permintaan:
-// Haruka -> Itte -> Bunny Girl -> Tetoris -> Sasayaka Na Inori -> Komorebi No Yell ->
-// Brightest Heart -> Umapyoi Legend -> Make Debut -> Oddloop -> Veil -> Kanade ->
-// Surat Cinta Untuk Starla -> Klebus -> Kisinan
 export const PLAYLIST: Track[] = [
-  {
-    id: 'vd3IlOjSUGQ',
-    title: 'ハルカ (Haruka)',
-    artist: 'YOASOBI',
-    jp: 'YOASOBI',
-  },
-  {
-    id: 'F64yFFnZfkI',
-    title: '言って。(Say It.)',
-    artist: 'ヨルシカ (Yorushika)',
-    jp: 'ヨルシカ',
-  },
-  {
-    id: 'RCltAg_iK0E',
-    title: 'Bunny Girl (バニーガール)',
-    artist: 'AKASAKI',
-    jp: 'AKASAKI',
-  },
-  {
-    id: 'Soy4jGPHr3g',
-    title: 'テトリス (Tetris)',
-    artist: '柊マグネタイト feat. 重音テト',
-    jp: '重音テト',
-  },
-  {
-    id: 'Cs70yKJmUvs',
-    title: 'ささやかな祈り',
-    artist: 'Rice Shower (CV: Manaka Iwami)',
-    jp: 'ライスシャワー',
-  },
-  {
-    id: 'QkSCy3r8N9M',
-    title: '木漏れ日のエール',
-    artist: 'Tokai Teio & Mejiro McQueen',
-    jp: 'トウカイテイオー & メジロマックイーン',
-  },
-  {
-    id: 'YExL2ilCMLs',
-    title: 'BRIGHTEST HEART',
-    artist: 'Oguri Cap (CV: Tomoyo Takayanagi)',
-    jp: 'オグリキャップ',
-  },
-  {
-    id: 'VFOg6mHtZcA',
-    title: 'うまぴょい伝説',
-    artist: 'ウマ娘 (Uma Musume)',
-    jp: 'ウマ娘 プリティーダービー',
-  },
-  {
-    id: 'aOfbMnp37xY',
-    title: 'Make debut!',
-    artist: 'Spica (ウマ娘 / Uma Musume)',
-    jp: 'スピカ',
-  },
-  {
-    id: 'PCp2iXA1uLE',
-    title: 'オドループ (oddloop)',
-    artist: 'フレデリック (Frederic)',
-    jp: 'フレデリック',
-  },
-  {
-    id: 'n7VZxg9pxkg',
-    title: 'veil',
-    artist: '須田景凪 (Keina Suda)',
-    jp: '須田景凪',
-  },
-  {
-    id: 'J5Z7tIq7bco',
-    title: '奏 (かなで / Kanade)',
-    artist: 'スキマスイッチ (Sukima Switch)',
-    jp: 'スキマスイッチ',
-  },
-  {
-    id: 'FocFked1TbQ',
-    title: 'Surat Cinta Untuk Starla',
-    artist: 'Virgoun',
-    jp: 'スターラへの手紙',
-  },
-  {
-    id: 'aeisMKwtDvU',
-    title: 'Klebus',
-    artist: 'Misono Mika (AI) • Vil Mi',
-    jp: '聖園ミカ',
-  },
-  {
-    id: 'W6j7ntV7848',
-    title: 'KISINAN 2',
-    artist: 'Takanashi Hoshino (AI) • Vil Mi',
-    jp: '小鳥遊ホシノ',
-  },
-]
+	{
+		id: "vd3IlOjSUGQ",
+		title: "ハルカ (Haruka)",
+		artist: "YOASOBI",
+		jp: "YOASOBI",
+	},
+	{
+		id: "F64yFFnZfkI",
+		title: "言って。(Say It.)",
+		artist: "ヨルシカ (Yorushika)",
+		jp: "ヨルシカ",
+	},
+	{
+		id: "RCltAg_iK0E",
+		title: "Bunny Girl (バニーガール)",
+		artist: "AKASAKI",
+		jp: "AKASAKI",
+	},
+	{
+		id: "Soy4jGPHr3g",
+		title: "テトリス (Tetris)",
+		artist: "柊マグネタイト feat. 重音テト",
+		jp: "重音テト",
+	},
+	{
+		id: "Cs70yKJmUvs",
+		title: "ささやかな祈り",
+		artist: "Rice Shower (CV: Manaka Iwami)",
+		jp: "ライスシャワー",
+	},
+	{
+		id: "QkSCy3r8N9M",
+		title: "木漏れ日のエール",
+		artist: "Tokai Teio & Mejiro McQueen",
+		jp: "トウカイテイオー & メジロマックイーン",
+	},
+	{
+		id: "YExL2ilCMLs",
+		title: "BRIGHTEST HEART",
+		artist: "Oguri Cap (CV: Tomoyo Takayanagi)",
+		jp: "オグリキャップ",
+	},
+	{
+		id: "VFOg6mHtZcA",
+		title: "うまぴょい伝説",
+		artist: "ウマ娘 (Uma Musume)",
+		jp: "ウマ娘 プリティーダービー",
+	},
+	{
+		id: "aOfbMnp37xY",
+		title: "Make debut!",
+		artist: "Spica (ウマ娘 / Uma Musume)",
+		jp: "スピカ",
+	},
+	{
+		id: "PCp2iXA1uLE",
+		title: "オドループ (oddloop)",
+		artist: "フレデリック (Frederic)",
+		jp: "フレデリック",
+	},
+	{
+		id: "n7VZxg9pxkg",
+		title: "veil",
+		artist: "須田景凪 (Keina Suda)",
+		jp: "須田景凪",
+	},
+	{
+		id: "J5Z7tIq7bco",
+		title: "奏 (かなで / Kanade)",
+		artist: "スキマスイッチ (Sukima Switch)",
+		jp: "スキマスイッチ",
+	},
+	{
+		id: "FocFked1TbQ",
+		title: "Surat Cinta Untuk Starla",
+		artist: "Virgoun",
+		jp: "スターラへの手紙",
+	},
+	{
+		id: "aeisMKwtDvU",
+		title: "Klebus",
+		artist: "Misono Mika (AI) • Vil Mi",
+		jp: "聖園ミカ",
+	},
+	{
+		id: "W6j7ntV7848",
+		title: "KISINAN 2",
+		artist: "Takanashi Hoshino (AI) • Vil Mi",
+		jp: "小鳥遊ホシノ",
+	},
+];
+
+const COVER_PALETTES: Record<string, readonly [string, string, string]> = {
+	vd3IlOjSUGQ: ["217, 119, 6", "190, 24, 93", "251, 146, 60"],
+	F64yFFnZfkI: ["37, 99, 235", "79, 70, 229", "96, 165, 250"],
+	RCltAg_iK0E: ["220, 38, 38", "147, 51, 234", "248, 113, 113"],
+	Soy4jGPHr3g: ["225, 29, 72", "192, 38, 211", "251, 113, 133"],
+	Cs70yKJmUvs: ["109, 40, 217", "67, 56, 202", "167, 139, 250"],
+	QkSCy3r8N9M: ["14, 116, 144", "37, 99, 235", "56, 189, 248"],
+	YExL2ilCMLs: ["29, 78, 216", "14, 165, 233", "96, 165, 250"],
+	VFOg6mHtZcA: ["219, 39, 119", "234, 88, 12", "244, 114, 182"],
+	aOfbMnp37xY: ["234, 88, 12", "225, 29, 72", "251, 146, 60"],
+	PCp2iXA1uLE: ["13, 148, 136", "5, 150, 105", "45, 212, 191"],
+	n7VZxg9pxkg: ["30, 64, 175", "185, 28, 28", "96, 165, 250"],
+	J5Z7tIq7bco: ["180, 83, 9", "124, 45, 18", "245, 158, 11"],
+	FocFked1TbQ: ["194, 65, 12", "159, 18, 57", "251, 146, 60"],
+	aeisMKwtDvU: ["236, 72, 153", "124, 58, 237", "244, 114, 182"],
+	W6j7ntV7848: ["6, 182, 212", "59, 130, 246", "103, 232, 249"],
+};
+
+const FALLBACK_PALETTES: ReadonlyArray<readonly [string, string, string]> = [
+	["217, 119, 6", "190, 24, 93", "251, 146, 60"],
+	["37, 99, 235", "79, 70, 229", "96, 165, 250"],
+	["225, 29, 72", "192, 38, 211", "251, 113, 133"],
+	["13, 148, 136", "5, 150, 105", "45, 212, 191"],
+];
+
+function getCoverPalette(trackId: string): readonly [string, string, string] {
+	if (trackId in COVER_PALETTES) return COVER_PALETTES[trackId];
+	let hash = 0;
+	for (let i = 0; i < trackId.length; i++) {
+		hash = (hash * 31 + trackId.charCodeAt(i)) >>> 0;
+	}
+	return FALLBACK_PALETTES[hash % FALLBACK_PALETTES.length];
+}
 
 function formatTime(seconds: number): string {
-  if (isNaN(seconds) || seconds < 0) return '0:00'
-  const mins = Math.floor(seconds / 60)
-  const secs = Math.floor(seconds % 60)
-  return `${mins}:${secs < 10 ? '0' : ''}${secs}`
+	if (Number.isNaN(seconds) || seconds < 0) return "0:00";
+	const mins = Math.floor(seconds / 60);
+	const secs = Math.floor(seconds % 60);
+	return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+}
+
+const JA_SEGMENT_REGEX =
+	/[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF\u3001-\u303F]+/g;
+
+function renderTextWithJa(text: string): React.ReactNode {
+	const nodes: React.ReactNode[] = [];
+	let lastIndex = 0;
+	for (const match of text.matchAll(JA_SEGMENT_REGEX)) {
+		const idx = match.index ?? 0;
+		if (idx > lastIndex) nodes.push(text.slice(lastIndex, idx));
+		nodes.push(
+			<span key={`${idx}-${match[0]}`} lang="ja" className="font-jp">
+				{match[0]}
+			</span>,
+		);
+		lastIndex = idx + match[0].length;
+	}
+	if (lastIndex === 0) return text;
+	if (lastIndex < text.length) nodes.push(text.slice(lastIndex));
+	return nodes;
+}
+
+interface YTPlayerInstance {
+	destroy: () => void;
+	setVolume: (volume: number) => void;
+	getCurrentTime: () => number;
+	getDuration: () => number;
+	loadVideoById: (videoId: string) => void;
+	cueVideoById: (videoId: string) => void;
+	seekTo: (seconds: number, allowSeekAhead: boolean) => void;
+	playVideo: () => void;
+	pauseVideo: () => void;
+	mute: () => void;
+	unMute: () => void;
+}
+
+interface YTPlayerEvent {
+	target: YTPlayerInstance;
+	data: number;
+}
+
+interface YTPlayerOptions {
+	height: string;
+	width: string;
+	videoId: string;
+	playerVars: Record<string, string | number>;
+	events: {
+		onReady: (e: YTPlayerEvent) => void;
+		onStateChange: (e: YTPlayerEvent) => void;
+		onError: () => void;
+	};
 }
 
 declare global {
-  interface Window {
-    onYouTubeIframeAPIReady?: () => void
-    YT?: any
-  }
+	interface Window {
+		onYouTubeIframeAPIReady?: () => void;
+		YT?: {
+			Player: new (
+				elementOrId: string | HTMLElement,
+				options: YTPlayerOptions,
+			) => YTPlayerInstance;
+		};
+	}
 }
 
 export default function HeroMusicPlayer() {
-  const [tracks, setTracks] = useState<Track[]>(PLAYLIST)
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [isBuffering, setIsBuffering] = useState(false)
-  const [currentTime, setCurrentTime] = useState(0)
-  const [duration, setDuration] = useState(0)
-  const [volume, setVolume] = useState(80)
-  const [isMuted, setIsMuted] = useState(false)
-  const [isLoop, setIsLoop] = useState(false)
-  const [isShuffle, setIsShuffle] = useState(false)
-  const [isApiReady, setIsApiReady] = useState(false)
+	const [tracks, setTracks] = useState<Track[]>(PLAYLIST);
+	const [currentIndex, setCurrentIndex] = useState(0);
+	const [isPlaying, setIsPlaying] = useState(false);
+	const [isBuffering, setIsBuffering] = useState(false);
+	const [currentTime, setCurrentTime] = useState(0);
+	const [duration, setDuration] = useState(0);
+	const [volume, setVolume] = useState(80);
+	const [isMuted, setIsMuted] = useState(false);
+	const [isLoop, setIsLoop] = useState(false);
+	const [isShuffle, setIsShuffle] = useState(false);
+	const [isApiReady, setIsApiReady] = useState(false);
+	const [apiFailed, setApiFailed] = useState(false);
+	const [apiAttempt, setApiAttempt] = useState(0);
+	const [playerError, setPlayerError] = useState(false);
+	const [expanded, setExpanded] = useState(false);
+	const [showPlaylist, setShowPlaylist] = useState(false);
+	const [failedThumbId, setFailedThumbId] = useState<string | null>(null);
+	const [menuOpen, setMenuOpen] = useState(false);
 
-  const playerRef = useRef<any>(null)
-  const isSeekingRef = useRef(false)
-  const playlistScrollRef = useRef<HTMLDivElement>(null)
+	const islandRef = useRef<HTMLDivElement>(null);
+	const pillRef = useRef<HTMLButtonElement>(null);
+	const instanceId = useId();
+	const playerHostRef = useRef<HTMLDivElement>(null);
+	const playerRef = useRef<YTPlayerInstance | null>(null);
+	const isSeekingRef = useRef(false);
+	const seekInputRef = useRef<HTMLInputElement>(null);
+	const seekCleanupRef = useRef<(() => void) | null>(null);
+	const playlistScrollRef = useRef<HTMLDivElement>(null);
+	const reduce = useReducedMotion();
 
-  // Synchronized Mutable Refs untuk mengatasi bug stale closure pada YouTube IFrame event listener
-  const currentIndexRef = useRef(currentIndex)
-  currentIndexRef.current = currentIndex
-  const tracksRef = useRef(tracks)
-  tracksRef.current = tracks
-  const isLoopRef = useRef(isLoop)
-  isLoopRef.current = isLoop
-  const isShuffleRef = useRef(isShuffle)
-  isShuffleRef.current = isShuffle
-  const isPlayingRef = useRef(isPlaying)
-  isPlayingRef.current = isPlaying
-  const handleAutoNextRef = useRef<() => void>(() => {})
+	const currentIndexRef = useRef(currentIndex);
+	currentIndexRef.current = currentIndex;
+	const tracksRef = useRef(tracks);
+	tracksRef.current = tracks;
+	const isLoopRef = useRef(isLoop);
+	isLoopRef.current = isLoop;
+	const isShuffleRef = useRef(isShuffle);
+	isShuffleRef.current = isShuffle;
+	const isPlayingRef = useRef(isPlaying);
+	isPlayingRef.current = isPlaying;
+	const volumeRef = useRef(volume);
+	volumeRef.current = volume;
+	const isMutedRef = useRef(isMuted);
+	isMutedRef.current = isMuted;
+	const handleAutoNextRef = useRef<() => void>(() => {});
 
-  const currentTrack = tracks[currentIndex] || tracks[0] || PLAYLIST[0]
+	const currentTrack = tracks[currentIndex] || tracks[0] || PLAYLIST[0];
+	const initialTrackIdRef = useRef(currentTrack.id);
 
-  // Muat lagu dari database (Supabase / Postgres via Drizzle) jika tersedia
-  useEffect(() => {
-    let isMounted = true
-    getMusicTracksFn()
-      .then((dbTracks) => {
-        if (isMounted && dbTracks && dbTracks.length > 0) {
-          setTracks(dbTracks)
-        }
-      })
-      .catch(() => {})
+	useEffect(() => {
+		let isMounted = true;
+		getMusicTracksFn()
+			.then((dbTracks) => {
+				if (isMounted && dbTracks) setTracks(dbTracks);
+			})
+			.catch(() => {});
+		return () => {
+			isMounted = false;
+		};
+	}, []);
 
-    return () => {
-      isMounted = false
-    }
-  }, [])
+	useEffect(() => {
+		void apiAttempt;
+		if (typeof window === "undefined") return;
+		let isMounted = true;
+		setApiFailed(false);
+		if (window.YT?.Player) {
+			setIsApiReady(true);
+			return;
+		}
+		const prevOnReady = window.onYouTubeIframeAPIReady;
+		const handleApiReady = () => {
+			if (prevOnReady) prevOnReady();
+			if (isMounted) setIsApiReady(true);
+		};
+		window.onYouTubeIframeAPIReady = handleApiReady;
 
-  // Inisialisasi YouTube IFrame API
-  useEffect(() => {
-    if (typeof window === 'undefined') return
+		let tag = document.getElementById(
+			"youtube-iframe-api-script",
+		) as HTMLScriptElement | null;
+		if (!tag) {
+			tag = document.createElement("script");
+			tag.id = "youtube-iframe-api-script";
+			tag.src = "https://www.youtube.com/iframe_api";
+			document
+				.getElementsByTagName("script")[0]
+				?.parentNode?.insertBefore(
+					tag,
+					document.getElementsByTagName("script")[0],
+				);
+		}
+		const fail = () => {
+			if (isMounted) setApiFailed(true);
+		};
+		tag.addEventListener("error", fail);
+		const timeout = setTimeout(fail, 12000);
 
-    if (window.YT && window.YT.Player) {
-      setIsApiReady(true)
-      return
-    }
+		return () => {
+			isMounted = false;
+			clearTimeout(timeout);
+			tag?.removeEventListener("error", fail);
+			if (window.onYouTubeIframeAPIReady === handleApiReady) {
+				window.onYouTubeIframeAPIReady = prevOnReady;
+			}
+		};
+	}, [apiAttempt]);
 
-    const prevOnReady = window.onYouTubeIframeAPIReady
-    window.onYouTubeIframeAPIReady = () => {
-      if (prevOnReady) prevOnReady()
-      setIsApiReady(true)
-    }
+	const retryAudio = () => {
+		setIsApiReady(false);
+		setPlayerError(false);
+		document.getElementById("youtube-iframe-api-script")?.remove();
+		setApiAttempt((value) => value + 1);
+	};
 
-    if (!document.getElementById('youtube-iframe-api-script')) {
-      const tag = document.createElement('script')
-      tag.id = 'youtube-iframe-api-script'
-      tag.src = 'https://www.youtube.com/iframe_api'
-      const firstScriptTag = document.getElementsByTagName('script')[0]
-      firstScriptTag?.parentNode?.insertBefore(tag, firstScriptTag)
-    }
-  }, [])
+	useEffect(() => {
+		if (!isApiReady || typeof window === "undefined" || !window.YT?.Player)
+			return;
+		const host = playerHostRef.current;
+		if (!host) return;
 
-  // Instansiasi Player IFrame saat API siap
-  useEffect(() => {
-    if (!isApiReady || typeof window === 'undefined') return
+		let isMounted = true;
+		let ready = false;
+		const mountEl = document.createElement("div");
+		mountEl.id = "hero-youtube-audio-iframe";
+		host.replaceChildren(mountEl);
 
-    const player = new window.YT.Player('hero-youtube-audio-iframe', {
-      height: '1',
-      width: '1',
-      videoId: currentTrack.id,
-      playerVars: {
-        autoplay: 0,
-        controls: 0,
-        disablekb: 1,
-        fs: 0,
-        modestbranding: 1,
-        rel: 0,
-        showinfo: 0,
-        playsinline: 1,
-        origin: window.location.origin,
-      },
-      events: {
-        onReady: (e: any) => {
-          playerRef.current = e.target
-          try {
-            e.target.setVolume(volume)
-          } catch {}
-        },
-        onStateChange: (e: any) => {
-          // YT.PlayerState: -1 (unstarted), 0 (ended), 1 (playing), 2 (paused), 3 (buffering), 5 (cued)
-          if (e.data === 1) {
-            setIsPlaying(true)
-            setIsBuffering(false)
-          } else if (e.data === 2) {
-            setIsPlaying(false)
-            setIsBuffering(false)
-          } else if (e.data === 3) {
-            setIsBuffering(true)
-          } else if (e.data === 0) {
-            // Menggunakan ref segar untuk memastikan indeks lagu berpindah ke lagu berikutnya secara benar
-            handleAutoNextRef.current()
-          }
-        },
-        onError: () => {
-          setIsBuffering(false)
-        },
-      },
-    })
+		const player = new window.YT.Player(mountEl, {
+			height: "1",
+			width: "1",
+			videoId: initialTrackIdRef.current,
+			playerVars: {
+				autoplay: 0,
+				controls: 0,
+				disablekb: 1,
+				fs: 0,
+				modestbranding: 1,
+				rel: 0,
+				playsinline: 1,
+				origin: window.location.origin,
+			},
+			events: {
+				onReady: (e) => {
+					if (!isMounted) {
+						try {
+							e.target.destroy();
+						} catch {}
+						return;
+					}
+					ready = true;
+					playerRef.current = e.target;
+					try {
+						e.target.setVolume(volumeRef.current);
+						if (isMutedRef.current) e.target.mute();
+					} catch {}
+				},
+				onStateChange: (e) => {
+					if (!isMounted) return;
+					if (e.data === 1) {
+						setIsPlaying(true);
+						setIsBuffering(false);
+					} else if (e.data === 2) {
+						setIsPlaying(false);
+						setIsBuffering(false);
+					} else if (e.data === 3) {
+						setIsBuffering(true);
+					} else if (e.data === 0) {
+						handleAutoNextRef.current();
+					}
+				},
+				onError: () => {
+					if (!isMounted) return;
+					setIsBuffering(false);
+					setPlayerError(true);
+				},
+			},
+		});
+		return () => {
+			isMounted = false;
+			if (ready) {
+				try {
+					player.destroy();
+				} catch {}
+			}
+			host.replaceChildren();
+			playerRef.current = null;
+		};
+	}, [isApiReady]);
 
-    return () => {
-      try {
-        player?.destroy()
-      } catch {}
-    }
-  }, [isApiReady])
+	useEffect(() => {
+		let interval: ReturnType<typeof setInterval> | undefined;
+		if (isPlaying) {
+			interval = setInterval(() => {
+				if (playerRef.current && !isSeekingRef.current) {
+					try {
+						const curr = playerRef.current.getCurrentTime() || 0;
+						const dur = playerRef.current.getDuration() || 0;
+						setCurrentTime(curr);
+						if (dur > 0) setDuration(dur);
+					} catch {}
+				}
+			}, 750);
+		}
+		return () => {
+			if (interval !== undefined) clearInterval(interval);
+		};
+	}, [isPlaying]);
 
-  // Timer pemantauan durasi dan posisi scrub (750ms menghemat alokasi CPU & render)
-  useEffect(() => {
-    let interval: any
-    if (isPlaying && !isSeekingRef.current) {
-      interval = setInterval(() => {
-        if (playerRef.current) {
-          try {
-            const curr = playerRef.current.getCurrentTime() || 0
-            const dur = playerRef.current.getDuration() || 0
-            setCurrentTime(curr)
-            if (dur > 0) setDuration(dur)
-          } catch {}
-        }
-      }, 750)
-    }
-    return () => clearInterval(interval)
-  }, [isPlaying])
+	useEffect(() => {
+		const burger =
+			document.querySelector<HTMLButtonElement>(
+				'button[data-nav-toggle="true"]',
+			) ?? document.querySelector<HTMLButtonElement>("button[aria-expanded]");
+		if (!burger) return;
+		const sync = () =>
+			setMenuOpen(burger.getAttribute("aria-expanded") === "true");
+		const observer = new MutationObserver(sync);
+		observer.observe(burger, {
+			attributes: true,
+			attributeFilter: ["aria-expanded"],
+		});
+		sync();
+		return () => observer.disconnect();
+	}, []);
 
-  // Navigasi Lagu Berdasarkan Indeks (Stabil & Memoized)
-  const loadTrackByIndex = useCallback((idx: number, playImmediate = true) => {
-    currentIndexRef.current = idx
-    setCurrentIndex(idx)
-    setCurrentTime(0)
-    setDuration(0)
+	const closePreview = useCallback((restoreFocus = false) => {
+		setExpanded(false);
+		setShowPlaylist(false);
+		if (restoreFocus) {
+			requestAnimationFrame(() => pillRef.current?.focus());
+		}
+	}, []);
 
-    const list = tracksRef.current
-    if (playerRef.current && list[idx]) {
-      try {
-        if (playImmediate) {
-          playerRef.current.loadVideoById(list[idx].id)
-          setIsPlaying(true)
-        } else {
-          playerRef.current.cueVideoById(list[idx].id)
-          setIsPlaying(false)
-        }
-      } catch {}
-    }
-  }, [])
+	useEffect(() => {
+		if (!expanded) return;
+		const onPointerDown = (event: PointerEvent) => {
+			if (!islandRef.current?.contains(event.target as Node)) closePreview();
+		};
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				closePreview(true);
+			}
+		};
+		document.addEventListener("pointerdown", onPointerDown);
+		window.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.removeEventListener("pointerdown", onPointerDown);
+			window.removeEventListener("keydown", onKeyDown);
+		};
+	}, [expanded, closePreview]);
 
-  const handleSelectTrack = useCallback((idx: number) => {
-    loadTrackByIndex(idx, true)
-  }, [loadTrackByIndex])
+	const loadTrackByIndex = useCallback((idx: number, playImmediate = true) => {
+		currentIndexRef.current = idx;
+		setCurrentIndex(idx);
+		setCurrentTime(0);
+		setDuration(0);
+		setPlayerError(false);
+		const list = tracksRef.current;
+		if (playerRef.current && list[idx]) {
+			try {
+				if (playImmediate) {
+					playerRef.current.loadVideoById(list[idx].id);
+					setIsPlaying(true);
+				} else {
+					playerRef.current.cueVideoById(list[idx].id);
+					setIsPlaying(false);
+				}
+			} catch {}
+		}
+	}, []);
 
-  // Otomatis Pindah ke Lagu Berikutnya Saat Lagu Selesai
-  const handleAutoNext = () => {
-    const curr = currentIndexRef.current
-    const list = tracksRef.current
-    if (isLoopRef.current) {
-      if (playerRef.current) {
-        try {
-          playerRef.current.seekTo(0, true)
-          playerRef.current.playVideo()
-        } catch {}
-      }
-      return
-    }
+	const handleSelectTrack = useCallback(
+		(idx: number) => loadTrackByIndex(idx, true),
+		[loadTrackByIndex],
+	);
 
-    if (isShuffleRef.current) {
-      let nextIdx = Math.floor(Math.random() * list.length)
-      if (nextIdx === curr && list.length > 1) {
-        nextIdx = (nextIdx + 1) % list.length
-      }
-      loadTrackByIndex(nextIdx, true)
-      return
-    }
+	const handleAutoNext = () => {
+		const curr = currentIndexRef.current;
+		const list = tracksRef.current;
+		if (isLoopRef.current) {
+			if (playerRef.current) {
+				try {
+					playerRef.current.seekTo(0, true);
+					playerRef.current.playVideo();
+				} catch {}
+			}
+			return;
+		}
+		if (isShuffleRef.current) {
+			let nextIdx = Math.floor(Math.random() * list.length);
+			if (nextIdx === curr && list.length > 1)
+				nextIdx = (nextIdx + 1) % list.length;
+			loadTrackByIndex(nextIdx, true);
+			return;
+		}
+		loadTrackByIndex((curr + 1) % list.length, true);
+	};
+	handleAutoNextRef.current = handleAutoNext;
 
-    const nextIdx = (curr + 1) % list.length
-    loadTrackByIndex(nextIdx, true)
-  }
-  handleAutoNextRef.current = handleAutoNext
+	const handleNext = () => {
+		const curr = currentIndexRef.current;
+		const list = tracksRef.current;
+		if (isShuffleRef.current) {
+			let nextIdx = Math.floor(Math.random() * list.length);
+			if (nextIdx === curr && list.length > 1)
+				nextIdx = (nextIdx + 1) % list.length;
+			loadTrackByIndex(nextIdx, isPlayingRef.current);
+		} else {
+			loadTrackByIndex((curr + 1) % list.length, isPlayingRef.current);
+		}
+	};
 
-  const handleNext = () => {
-    const curr = currentIndexRef.current
-    const list = tracksRef.current
-    if (isShuffleRef.current) {
-      let nextIdx = Math.floor(Math.random() * list.length)
-      if (nextIdx === curr && list.length > 1) {
-        nextIdx = (nextIdx + 1) % list.length
-      }
-      loadTrackByIndex(nextIdx, isPlayingRef.current)
-    } else {
-      const nextIdx = (curr + 1) % list.length
-      loadTrackByIndex(nextIdx, isPlayingRef.current)
-    }
-  }
+	const handlePrev = () => {
+		const curr = currentIndexRef.current;
+		const list = tracksRef.current;
+		if (currentTime > 4) {
+			if (playerRef.current) {
+				try {
+					playerRef.current.seekTo(0, true);
+					setCurrentTime(0);
+				} catch {}
+			}
+			return;
+		}
+		loadTrackByIndex(
+			(curr - 1 + list.length) % list.length,
+			isPlayingRef.current,
+		);
+	};
 
-  const handlePrev = () => {
-    const curr = currentIndexRef.current
-    const list = tracksRef.current
-    if (currentTime > 4) {
-      // Jika sudah berjalan lebih dari 4 detik, ulangi dari awal lagu
-      if (playerRef.current) {
-        try {
-          playerRef.current.seekTo(0, true)
-          setCurrentTime(0)
-        } catch {}
-      }
-      return
-    }
-    const prevIdx = (curr - 1 + list.length) % list.length
-    loadTrackByIndex(prevIdx, isPlayingRef.current)
-  }
+	const togglePlay = () => {
+		if (!playerRef.current) return;
+		try {
+			if (isPlaying) {
+				playerRef.current.pauseVideo();
+				setIsPlaying(false);
+			} else {
+				playerRef.current.playVideo();
+				setIsPlaying(true);
+			}
+		} catch {}
+	};
 
-  const togglePlay = () => {
-    if (!playerRef.current) return
-    try {
-      if (isPlaying) {
-        playerRef.current.pauseVideo()
-        setIsPlaying(false)
-      } else {
-        playerRef.current.playVideo()
-        setIsPlaying(true)
-      }
-    } catch {}
-  }
+	const cleanupSeekListeners = useCallback(() => {
+		if (seekCleanupRef.current) {
+			seekCleanupRef.current();
+			seekCleanupRef.current = null;
+		}
+	}, []);
 
-  const handleSeekChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const targetTime = parseFloat(e.target.value)
-    setCurrentTime(targetTime)
-  }
+	const commitSeek = useCallback(
+		(rawValue?: string) => {
+			cleanupSeekListeners();
+			if (!isSeekingRef.current) return;
+			isSeekingRef.current = false;
+			const valueStr = rawValue ?? seekInputRef.current?.value;
+			if (valueStr === undefined) return;
+			const targetTime = Number.parseFloat(valueStr);
+			if (!Number.isNaN(targetTime) && playerRef.current) {
+				try {
+					playerRef.current.seekTo(targetTime, true);
+				} catch {}
+			}
+		},
+		[cleanupSeekListeners],
+	);
 
-  const handleSeekCommit = (e: React.MouseEvent<HTMLInputElement> | React.TouchEvent<HTMLInputElement>) => {
-    isSeekingRef.current = false
-    const targetTime = parseFloat((e.target as HTMLInputElement).value)
-    if (playerRef.current) {
-      try {
-        playerRef.current.seekTo(targetTime, true)
-      } catch {}
-    }
-  }
+	const startSeek = useCallback(() => {
+		isSeekingRef.current = true;
+		if (typeof window === "undefined") return;
+		cleanupSeekListeners();
+		const onEnd = () => commitSeek();
+		window.addEventListener("pointerup", onEnd);
+		window.addEventListener("pointercancel", onEnd);
+		window.addEventListener("mouseup", onEnd);
+		window.addEventListener("touchend", onEnd);
+		seekCleanupRef.current = () => {
+			window.removeEventListener("pointerup", onEnd);
+			window.removeEventListener("pointercancel", onEnd);
+			window.removeEventListener("mouseup", onEnd);
+			window.removeEventListener("touchend", onEnd);
+		};
+	}, [cleanupSeekListeners, commitSeek]);
 
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = parseInt(e.target.value, 10)
-    setVolume(val)
-    if (playerRef.current) {
-      try {
-        playerRef.current.setVolume(val)
-        if (val > 0 && isMuted) {
-          playerRef.current.unMute()
-          setIsMuted(false)
-        }
-      } catch {}
-    }
-  }
+	useEffect(() => () => cleanupSeekListeners(), [cleanupSeekListeners]);
 
-  const toggleMute = () => {
-    if (!playerRef.current) return
-    try {
-      if (isMuted) {
-        playerRef.current.unMute()
-        setIsMuted(false)
-      } else {
-        playerRef.current.mute()
-        setIsMuted(true)
-      }
-    } catch {}
-  }
+	const handleSeekChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+		const targetTime = Number.parseFloat(event.target.value);
+		setCurrentTime(targetTime);
+		if (!isSeekingRef.current && playerRef.current) {
+			try {
+				playerRef.current.seekTo(targetTime, true);
+			} catch {}
+		}
+	};
 
-  // Scroll tombol khusus di dalam daftar putar (Memoized)
-  const scrollPlaylist = useCallback((direction: 'up' | 'down') => {
-    if (playlistScrollRef.current) {
-      playlistScrollRef.current.scrollBy({
-        top: direction === 'up' ? -90 : 90,
-        behavior: 'smooth',
-      })
-    }
-  }, [])
+	const handleVolumeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+		const val = Number.parseInt(event.target.value, 10);
+		setVolume(val);
+		if (playerRef.current) {
+			try {
+				playerRef.current.setVolume(val);
+				if (val > 0 && isMuted) {
+					playerRef.current.unMute();
+					setIsMuted(false);
+				}
+			} catch {}
+		}
+	};
 
-  const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0
-  const thumbnailUrl = `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`
+	const toggleMute = () => {
+		if (!playerRef.current) return;
+		try {
+			if (isMuted) {
+				playerRef.current.unMute();
+				setIsMuted(false);
+			} else {
+				playerRef.current.mute();
+				setIsMuted(true);
+			}
+		} catch {}
+	};
 
-  return (
-    <div className="relative w-full max-w-[420px] sm:max-w-[440px] select-none">
-      {/* Hidden YouTube Iframe Audio Engine (ditempatkan aktif di DOM tanpa memblokir rendering) */}
-      <div
-        id="hero-youtube-audio-iframe"
-        aria-hidden="true"
-        className="fixed bottom-1 right-1 w-[2px] h-[2px] opacity-[0.01] pointer-events-none overflow-hidden -z-50"
-      />
+	const scrollPlaylist = useCallback((direction: "up" | "down") => {
+		playlistScrollRef.current?.scrollBy({
+			top: direction === "up" ? -90 : 90,
+			behavior: "smooth",
+		});
+	}, []);
 
-      {/* Main Music Player Card: Cyber Hi-Fi Deck with Modern Glassmorphism */}
-      <div className="relative rounded-2xl sm:rounded-3xl border border-zinc-200/90 dark:border-white/10 bg-white/90 dark:bg-[#0a0a0f]/95 backdrop-blur-2xl shadow-xl hover:shadow-2xl transition-all duration-300 p-4 sm:p-5 overflow-hidden">
-        {/* Subtle Background Glow Accent matching playback state */}
-        <div
-          aria-hidden="true"
-          className={`absolute -top-16 -right-16 w-52 h-52 rounded-full blur-3xl pointer-events-none transition-all duration-700 ${
-            isPlaying
-              ? 'bg-blue-500/20 dark:bg-sky-500/25 scale-110'
-              : 'bg-blue-500/8 dark:bg-blue-600/10 scale-90'
-          }`}
-        />
+	const handleNextRef = useRef<() => void>(() => {});
+	const handlePrevRef = useRef<() => void>(() => {});
+	const unavailableRef = useRef(true);
 
-        {/* 0. DECK STATUS BAR: Telemetry & Sound Indicator */}
-        <div className="flex items-center justify-between pb-3 mb-3 border-b border-zinc-200/70 dark:border-white/5 text-[10.5px] font-mono">
-          <div className="flex items-center gap-2">
-            {/* Animated Equalizer Waveform */}
-            <div className="flex items-end gap-0.5 h-3">
-              <span
-                className={`w-0.5 bg-blue-500 rounded-full transition-all ${
-                  isPlaying ? 'h-full animate-pulse' : 'h-1.5'
-                }`}
-              />
-              <span
-                className={`w-0.5 bg-sky-400 rounded-full transition-all ${
-                  isPlaying ? 'h-3/4 animate-pulse delay-75' : 'h-1'
-                }`}
-              />
-              <span
-                className={`w-0.5 bg-indigo-500 rounded-full transition-all ${
-                  isPlaying ? 'h-4/5 animate-pulse delay-150' : 'h-2'
-                }`}
-              />
-            </div>
-            <span className="font-bold tracking-wider text-zinc-700 dark:text-zinc-300">
-              SOUND DECK // 音響
-            </span>
-          </div>
+	const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
+	const clampedProgress = Math.min(100, Math.max(0, progressPercent));
+	const thumbnailUrl = `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
+	const showCoverImg = isPlaying && failedThumbId !== currentTrack.id;
+	const palette = getCoverPalette(currentTrack.id);
+	const unavailable =
+		!isApiReady || apiFailed || playerError || tracks.length === 0;
+	const audioFailed = apiFailed || playerError;
 
-          <div className="flex items-center gap-2 text-zinc-400 dark:text-zinc-500">
-            <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800/80 text-[10px] font-bold text-zinc-600 dark:text-zinc-400">
-              {String(currentIndex + 1).padStart(2, '0')}/{String(tracks.length).padStart(2, '0')}
-            </span>
-            <span className="text-[9.5px] uppercase tracking-widest hidden sm:inline">
-              {isPlaying ? 'PLAYING' : 'IDLE'}
-            </span>
-          </div>
-        </div>
+	handleNextRef.current = handleNext;
+	handlePrevRef.current = handlePrev;
+	unavailableRef.current = unavailable;
 
-        {/* 1. TOP ROW: Cover Persegi di Kiri + Info & Scrubber di Kanan */}
-        <div className="flex items-center gap-3.5 sm:gap-4">
-          {/* Cover Persegi di Sebelah Kiri - Klik untuk Membuka di YouTube Langsung */}
-          <a
-            href={`https://www.youtube.com/watch?v=${currentTrack.id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={`Buka "${currentTrack.title}" di YouTube`}
-            className="group/cover relative aspect-square w-24 h-24 sm:w-28 sm:h-28 rounded-xl sm:rounded-2xl overflow-hidden shrink-0 border border-zinc-200/80 dark:border-white/10 shadow-md block bg-zinc-950 transition-all duration-300 hover:scale-[1.03] cursor-pointer"
-          >
-            <img
-              src={thumbnailUrl}
-              alt={currentTrack.title}
-              loading="lazy"
-              className={`w-full h-full object-cover transition-all duration-500 ${
-                isPlaying ? 'scale-105 brightness-100' : 'scale-100 brightness-90'
-              }`}
-            />
+	useEffect(() => {
+		const onShortcutKeyDown = (event: KeyboardEvent) => {
+			if (unavailableRef.current) return;
+			const target = event.target as HTMLElement | null;
+			if (
+				target instanceof HTMLInputElement ||
+				target instanceof HTMLTextAreaElement ||
+				target instanceof HTMLSelectElement ||
+				target?.isContentEditable ||
+				document.querySelector(".mdl")
+			) {
+				return;
+			}
+			if (
+				event.key === "MediaTrackPrevious" ||
+				(event.shiftKey && event.key === "ArrowLeft")
+			) {
+				event.preventDefault();
+				handlePrevRef.current();
+			} else if (
+				event.key === "MediaTrackNext" ||
+				(event.shiftKey && event.key === "ArrowRight")
+			) {
+				event.preventDefault();
+				handleNextRef.current();
+			}
+		};
+		window.addEventListener("keydown", onShortcutKeyDown);
+		return () => window.removeEventListener("keydown", onShortcutKeyDown);
+	}, []);
 
-            {/* Subtle Hover Overlay showing YouTube External Link */}
-            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/cover:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-[1px]">
-              <ExternalLink className="w-5 h-5 drop-shadow-md" />
-            </div>
+	const handleOpenClick = () => {
+		if (!expanded) {
+			setExpanded(true);
+		} else {
+			closePreview();
+		}
+	};
 
-            {/* Subtle dynamic wave indicator in bottom corner if playing */}
-            {isPlaying && (
-              <div className="absolute bottom-1.5 left-1.5 flex items-end gap-0.5 h-3 bg-black/70 backdrop-blur-xs px-1.5 py-0.5 rounded-md pointer-events-none">
-                <span className="w-0.5 h-full bg-blue-400 animate-pulse" />
-                <span className="w-0.5 h-2/3 bg-blue-400 animate-pulse delay-75" />
-                <span className="w-0.5 h-4/5 bg-blue-400 animate-pulse delay-150" />
-              </div>
-            )}
-          </a>
+	const morphTransition = reduce
+		? { duration: 0 }
+		: ({
+				type: "spring",
+				stiffness: 360,
+				damping: 32,
+				mass: 0.85,
+			} as const);
 
-          {/* Sisi Kanan: Judul, Artist, Tag Jepang & Scrubber */}
-          <div className="flex-1 min-w-0 flex flex-col justify-between h-24 sm:h-28 py-0.5">
-            {/* Title & Artist */}
-            <div className="min-w-0">
-              <h3 className="font-bold text-sm sm:text-base tracking-tight text-zinc-950 dark:text-white truncate leading-snug">
-                {currentTrack.title}
-              </h3>
-              <div className="flex items-center gap-1.5 mt-0.5 truncate">
-                <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 truncate">
-                  {currentTrack.artist}
-                </p>
-                {currentTrack.jp && (
-                  <span className="hidden sm:inline-block px-1 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800/60 text-[9px] font-mono text-zinc-400 shrink-0">
-                    {currentTrack.jp}
-                  </span>
-                )}
-              </div>
-            </div>
+	const renderAvatar = (large = false) => (
+		<motion.span
+			layoutId={`${instanceId}-avatar`}
+			transition={morphTransition}
+			className={`island-avatar${large ? " is-large" : ""}${
+				isPlaying ? " is-playing" : ""
+			}`}
+		>
+			{showCoverImg ? (
+				<img
+					src={thumbnailUrl}
+					alt=""
+					width={large ? 42 : 28}
+					height={large ? 42 : 28}
+					loading="lazy"
+					onError={() => setFailedThumbId(currentTrack.id)}
+				/>
+			) : (
+				<Music size={large ? 18 : 14} aria-hidden="true" />
+			)}
+		</motion.span>
+	);
 
-            {/* Seek Scrubber Bar & Timestamps */}
-            <div>
-              <div className="relative group/scrub py-1 flex items-center">
-                <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden relative">
-                  <div
-                    className="h-full bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-500 dark:from-blue-500 dark:via-sky-400 dark:to-indigo-400 transition-all duration-150 rounded-full"
-                    style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}
-                  />
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={duration || 100}
-                  step={0.1}
-                  value={currentTime}
-                  aria-label="Posisi pemutaran musik"
-                  onMouseDown={() => (isSeekingRef.current = true)}
-                  onTouchStart={() => (isSeekingRef.current = true)}
-                  onChange={handleSeekChange}
-                  onMouseUp={handleSeekCommit}
-                  onTouchEnd={handleSeekCommit}
-                  className="absolute inset-0 w-full opacity-0 cursor-pointer"
-                />
-              </div>
+	return (
+		<div className="island-anchor" hidden={menuOpen}>
+			<LayoutGroup id={instanceId}>
+				<motion.div
+					layout
+					className="island"
+					data-expanded={expanded}
+					ref={islandRef}
+					style={
+						{
+							"--island-c1": palette[0],
+							"--island-c2": palette[1],
+							"--island-glow": palette[2],
+							"--progress": `${clampedProgress}%`,
+							borderRadius: expanded ? 28 : 999,
+						} as React.CSSProperties
+					}
+					initial={reduce ? false : { opacity: 0, y: -12 }}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{
+						layout: morphTransition,
+						opacity: { duration: 0.55, delay: 1.9, ease: EASE },
+						y: { duration: 0.55, delay: 1.9, ease: EASE },
+					}}
+				>
+					<div
+						ref={playerHostRef}
+						aria-hidden="true"
+						className="island-audio"
+					/>
 
-              <div className="flex justify-between items-center text-[10px] font-mono text-zinc-400 dark:text-zinc-500 mt-0.5">
-                <span>{formatTime(currentTime)}</span>
-                <span>{isBuffering ? 'Memuat...' : formatTime(duration)}</span>
-              </div>
-            </div>
-          </div>
-        </div>
+					<AnimatePresence mode="popLayout" initial={false}>
+						{!expanded ? (
+							<motion.div
+								key="bar"
+								layout="position"
+								className="island-bar"
+								initial={
+									reduce
+										? false
+										: { opacity: 0, scale: 0.97, filter: "blur(4px)" }
+								}
+								animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+								exit={
+									reduce
+										? undefined
+										: { opacity: 0, scale: 0.97, filter: "blur(4px)" }
+								}
+								transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
+							>
+								<button
+									type="button"
+									className="island-open"
+									ref={pillRef}
+									aria-expanded={expanded}
+									aria-label="Buka panel musik"
+									onClick={handleOpenClick}
+								>
+									{renderAvatar(false)}
+									<span className="island-title">
+										{audioFailed
+											? "Audio tidak tersedia"
+											: tracks.length === 0
+												? "Tidak ada lagu"
+												: !isApiReady
+													? "Memuat audio..."
+													: renderTextWithJa(currentTrack.title)}
+									</span>
+									{isPlaying && (
+										<span className="island-bars" aria-hidden="true">
+											<i />
+											<i />
+											<i />
+										</span>
+									)}
+								</button>
 
-        {/* 2. MIDDLE ROW: Primary Controls (Shuffle, Back, Pause/Play, Skip, Loop) */}
-        <div className="mt-4 pt-3 border-t border-zinc-200/70 dark:border-white/5 flex items-center justify-between gap-2 px-1 sm:px-2">
-          {/* Shuffle */}
-          <button
-            type="button"
-            onClick={() => setIsShuffle(!isShuffle)}
-            aria-label={isShuffle ? 'Matikan acak lagu' : 'Nyalakan acak lagu'}
-            title={isShuffle ? 'Acak: Aktif' : 'Acak: Mati'}
-            className={`p-2 rounded-xl transition-all cursor-pointer focus:outline-none ${
-              isShuffle
-                ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 shadow-xs'
-                : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/40'
-            }`}
-          >
-            <Shuffle className="w-3.5 h-3.5" />
-          </button>
+								<div className="island-bar-actions">
+									<button
+										type="button"
+										className="island-mini-btn"
+										aria-label="Lagu sebelumnya"
+										title="Lagu sebelumnya (Shift + ←)"
+										onClick={handlePrev}
+										disabled={unavailable}
+									>
+										<SkipBack size={13} fill="currentColor" />
+									</button>
+									<button
+										type="button"
+										className="island-play"
+										aria-label={isPlaying ? "Jeda musik" : "Putar musik"}
+										onClick={togglePlay}
+										disabled={unavailable}
+									>
+										{isPlaying ? (
+											<Pause size={15} fill="currentColor" />
+										) : (
+											<Play size={15} fill="currentColor" />
+										)}
+									</button>
+									<button
+										type="button"
+										className="island-mini-btn"
+										aria-label="Lagu berikutnya"
+										title="Lagu berikutnya (Shift + →)"
+										onClick={handleNext}
+										disabled={unavailable}
+									>
+										<SkipForward size={13} fill="currentColor" />
+									</button>
+								</div>
+							</motion.div>
+						) : (
+							<motion.div
+								key="preview"
+								layout="position"
+								className="island-preview"
+								data-lenis-prevent
+								initial={
+									reduce
+										? false
+										: { opacity: 0, scale: 0.97, filter: "blur(4px)" }
+								}
+								animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+								exit={
+									reduce
+										? undefined
+										: { opacity: 0, scale: 0.97, filter: "blur(4px)" }
+								}
+								transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
+							>
+								{failedThumbId !== currentTrack.id && (
+									<img
+										className="island-backdrop-img"
+										src={thumbnailUrl}
+										alt=""
+										onError={() => setFailedThumbId(currentTrack.id)}
+									/>
+								)}
+								<div className="island-backdrop-scrim" aria-hidden="true" />
 
-          {/* Back / Previous */}
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label="Lagu sebelumnya"
-            title="Lagu Sebelumnya"
-            className="p-2 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-all cursor-pointer focus:outline-none active:scale-90"
-          >
-            <SkipBack className="w-4 h-4 fill-current" />
-          </button>
+								<div className="island-preview-inner">
+									<div className="island-preview-top">
+										<div className="island-source">
+											<span className="mono">
+												{String(currentIndex + 1).padStart(2, "0")} /{" "}
+												{String(tracks.length).padStart(2, "0")}
+											</span>
+											<span className="island-source-state">
+												{audioFailed
+													? "Audio tidak tersedia"
+													: !isApiReady
+														? "Memuat..."
+														: isPlaying
+															? "Sedang diputar"
+															: "Dijeda"}
+											</span>
+										</div>
 
-          {/* Pause / Play */}
-          <motion.button
-            type="button"
-            onClick={togglePlay}
-            whileHover={{ scale: 1.07 }}
-            whileTap={{ scale: 0.93 }}
-            aria-label={isPlaying ? 'Jeda pemutaran musik' : 'Putar musik'}
-            title={isPlaying ? 'Jeda' : 'Putar'}
-            className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow cursor-pointer focus:outline-none"
-          >
-            {isPlaying ? (
-              <Pause className="w-4 h-4 fill-current" />
-            ) : (
-              <Play className="w-4 h-4 fill-current translate-x-0.5" />
-            )}
-          </motion.button>
+										<div className="island-top-actions">
+											{audioFailed && (
+												<button
+													className="island-top-btn"
+													type="button"
+													aria-label="Coba muat ulang audio"
+													title="Coba muat ulang audio"
+													onClick={retryAudio}
+												>
+													<RotateCw size={15} />
+												</button>
+											)}
+											<button
+												type="button"
+												className="island-top-btn"
+												aria-expanded={showPlaylist}
+												aria-pressed={showPlaylist}
+												aria-label={
+													showPlaylist
+														? "Sembunyikan daftar lagu"
+														: "Tampilkan daftar lagu"
+												}
+												onClick={() => setShowPlaylist((value) => !value)}
+											>
+												<ListMusic size={17} />
+											</button>
+											<button
+												type="button"
+												className="island-top-btn"
+												aria-label="Tutup panel musik"
+												onClick={() => closePreview(true)}
+											>
+												<X size={16} />
+											</button>
+										</div>
+									</div>
 
-          {/* Skip / Next */}
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label="Lagu berikutnya"
-            title="Lagu Berikutnya"
-            className="p-2 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-all cursor-pointer focus:outline-none active:scale-90"
-          >
-            <SkipForward className="w-4 h-4 fill-current" />
-          </button>
+									<div className="island-preview-track">
+										{renderAvatar(true)}
+										<div className="island-track-meta">
+											<div className="island-track-name">
+												{renderTextWithJa(currentTrack.title)}
+											</div>
+											<div className="island-track-author">
+												{renderTextWithJa(currentTrack.artist)}
+											</div>
+										</div>
+										<a
+											className="island-ext-link"
+											href={`https://www.youtube.com/watch?v=${currentTrack.id}`}
+											target="_blank"
+											rel="noopener noreferrer"
+											aria-label="Buka lagu di YouTube"
+										>
+											<ExternalLink size={15} />
+										</a>
+									</div>
 
-          {/* Repeat / Loop */}
-          <button
-            type="button"
-            onClick={() => setIsLoop(!isLoop)}
-            aria-label={isLoop ? 'Matikan ulang lagu' : 'Ulangi lagu ini'}
-            title={isLoop ? 'Ulangi: Aktif' : 'Ulangi: Mati'}
-            className={`p-2 rounded-xl transition-all cursor-pointer focus:outline-none ${
-              isLoop
-                ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 shadow-xs'
-                : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/40'
-            }`}
-          >
-            <Repeat className="w-3.5 h-3.5" />
-          </button>
-        </div>
+									<div className="island-scrub">
+										<input
+											ref={seekInputRef}
+											type="range"
+											min={0}
+											max={duration || 100}
+											step={0.1}
+											value={currentTime}
+											aria-label="Posisi pemutaran musik"
+											aria-valuetext={`${formatTime(currentTime)} dari ${formatTime(duration)}`}
+											disabled={unavailable}
+											onPointerDown={startSeek}
+											onMouseDown={startSeek}
+											onTouchStart={startSeek}
+											onChange={handleSeekChange}
+											onPointerUp={(event) =>
+												commitSeek(event.currentTarget.value)
+											}
+											onMouseUp={(event) =>
+												commitSeek(event.currentTarget.value)
+											}
+											onTouchEnd={(event) =>
+												commitSeek(event.currentTarget.value)
+											}
+											onPointerCancel={() => commitSeek()}
+											onBlur={() => commitSeek()}
+										/>
+										<div className="island-wave-track" aria-hidden="true">
+											<div className="island-wave-base" />
+											<div className="island-wave-fill">
+												<svg
+													aria-hidden="true"
+													viewBox="0 0 240 26"
+													preserveAspectRatio="none"
+													className="island-wave-svg"
+												>
+													<defs>
+														<linearGradient
+															id="island-wave-grad"
+															x1="0%"
+															y1="0%"
+															x2="100%"
+															y2="0%"
+														>
+															<stop
+																offset="0%"
+																stopColor={`rgb(${palette[0]})`}
+															/>
+															<stop
+																offset="55%"
+																stopColor={`rgb(${palette[2]})`}
+															/>
+															<stop
+																offset="100%"
+																stopColor={`rgb(${palette[1]})`}
+															/>
+														</linearGradient>
+													</defs>
+													<path
+														d="M0 24 C22 24, 34 11, 56 11 C78 11, 90 22, 114 14 C138 6, 152 2, 176 9 C198 16, 214 23, 240 23 L240 26 L0 26 Z"
+														fill="url(#island-wave-grad)"
+													/>
+												</svg>
+												<span className="island-wave-line" />
+											</div>
+											<span className="island-wave-thumb" />
+										</div>
+										<div className="mono island-times">
+											<span>{formatTime(currentTime)}</span>
+											<span>
+												{isBuffering ? "Memuat..." : formatTime(duration)}
+											</span>
+										</div>
+									</div>
 
-        {/* 3. VOLUME ROW: Slider & Angka Volume yang Rapi */}
-        <div className="mt-3 pt-2.5 border-t border-zinc-200/60 dark:border-white/5 flex items-center justify-between gap-3 px-1 text-xs font-mono">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleMute}
-              aria-label={isMuted ? 'Nyalakan suara' : 'Bisukan suara'}
-              title={isMuted ? 'Nyalakan Suara' : 'Bisukan'}
-              className="text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors cursor-pointer focus:outline-none"
-            >
-              {isMuted || volume === 0 ? (
-                <VolumeX className="w-4 h-4 text-red-500" />
-              ) : (
-                <Volume2 className="w-4 h-4" />
-              )}
-            </button>
+									<div className="island-controls">
+										<button
+											type="button"
+											aria-label={
+												isShuffle ? "Matikan acak lagu" : "Nyalakan acak lagu"
+											}
+											aria-pressed={isShuffle}
+											disabled={unavailable}
+											onClick={() => setIsShuffle(!isShuffle)}
+										>
+											<Shuffle size={16} />
+										</button>
+										<button
+											type="button"
+											aria-label="Lagu sebelumnya"
+											title="Lagu sebelumnya (Shift + ←)"
+											disabled={unavailable}
+											onClick={handlePrev}
+										>
+											<SkipBack size={18} fill="currentColor" />
+										</button>
+										<button
+											type="button"
+											className="island-control-main"
+											aria-label={isPlaying ? "Jeda musik" : "Putar musik"}
+											onClick={togglePlay}
+											disabled={unavailable}
+										>
+											{isPlaying ? (
+												<Pause size={19} fill="currentColor" />
+											) : (
+												<Play size={19} fill="currentColor" />
+											)}
+										</button>
+										<button
+											type="button"
+											aria-label="Lagu berikutnya"
+											title="Lagu berikutnya (Shift + →)"
+											disabled={unavailable}
+											onClick={handleNext}
+										>
+											<SkipForward size={18} fill="currentColor" />
+										</button>
+										<button
+											type="button"
+											aria-label={
+												isLoop ? "Matikan ulang lagu" : "Ulangi lagu ini"
+											}
+											aria-pressed={isLoop}
+											disabled={unavailable}
+											onClick={() => setIsLoop(!isLoop)}
+										>
+											<Repeat size={16} />
+										</button>
+									</div>
 
-            <span className="text-xs font-bold font-mono text-zinc-700 dark:text-zinc-200 min-w-8">
-              {isMuted ? '0%' : `${volume}%`}
-            </span>
-          </div>
+									<AnimatePresence initial={false}>
+										{showPlaylist && (
+											<motion.div
+												key="drawer"
+												layout
+												className="island-drawer"
+												initial={
+													reduce ? false : { opacity: 0, height: 0, y: -6 }
+												}
+												animate={{ opacity: 1, height: "auto", y: 0 }}
+												exit={
+													reduce ? undefined : { opacity: 0, height: 0, y: -6 }
+												}
+												transition={{
+													duration: reduce ? 0 : 0.34,
+													ease: EASE,
+												}}
+											>
+												<div className="island-volume">
+													<button
+														type="button"
+														aria-label={
+															isMuted ? "Nyalakan suara" : "Bisukan suara"
+														}
+														disabled={unavailable}
+														onClick={toggleMute}
+													>
+														{isMuted || volume === 0 ? (
+															<VolumeX size={16} />
+														) : (
+															<Volume2 size={16} />
+														)}
+													</button>
+													<input
+														type="range"
+														min={0}
+														max={100}
+														value={isMuted ? 0 : volume}
+														onChange={handleVolumeChange}
+														aria-label="Volume audio"
+														aria-valuetext={`${isMuted ? 0 : volume}%`}
+														disabled={unavailable}
+													/>
+													<span className="mono">{isMuted ? 0 : volume}%</span>
+												</div>
 
-          <div className="flex-1 max-w-[170px] sm:max-w-[210px] flex items-center">
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={isMuted ? 0 : volume}
-              onChange={handleVolumeChange}
-              aria-label="Volume audio"
-              className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-blue-600 dark:accent-blue-500"
-            />
-          </div>
-        </div>
-
-        {/* 4. PERMANENT PLAYLIST DRAWER (Memoized) */}
-        <PlaylistDrawer
-          tracks={tracks}
-          currentIndex={currentIndex}
-          isPlaying={isPlaying}
-          onSelectTrack={handleSelectTrack}
-          playlistScrollRef={playlistScrollRef}
-          scrollPlaylist={scrollPlaylist}
-        />
-      </div>
-    </div>
-  )
+												<PlaylistDrawer
+													tracks={tracks}
+													currentIndex={currentIndex}
+													isPlaying={isPlaying}
+													onSelectTrack={handleSelectTrack}
+													playlistScrollRef={playlistScrollRef}
+													scrollPlaylist={scrollPlaylist}
+													disabled={unavailable}
+												/>
+											</motion.div>
+										)}
+									</AnimatePresence>
+								</div>
+							</motion.div>
+						)}
+					</AnimatePresence>
+				</motion.div>
+			</LayoutGroup>
+		</div>
+	);
 }
 
-// Sub-komponen Daftar Putar yang di-memoize untuk mencegah re-render konstan saat timer audio berdetik
 interface PlaylistDrawerProps {
-  tracks: Track[]
-  currentIndex: number
-  isPlaying: boolean
-  onSelectTrack: (idx: number) => void
-  playlistScrollRef: React.RefObject<HTMLDivElement | null>
-  scrollPlaylist: (dir: 'up' | 'down') => void
+	tracks: Track[];
+	currentIndex: number;
+	isPlaying: boolean;
+	onSelectTrack: (idx: number) => void;
+	playlistScrollRef: React.RefObject<HTMLDivElement | null>;
+	scrollPlaylist: (dir: "up" | "down") => void;
+	disabled: boolean;
 }
 
 const PlaylistDrawer = memo(function PlaylistDrawer({
-  tracks,
-  currentIndex,
-  isPlaying,
-  onSelectTrack,
-  playlistScrollRef,
-  scrollPlaylist,
+	tracks,
+	currentIndex,
+	isPlaying,
+	onSelectTrack,
+	playlistScrollRef,
+	scrollPlaylist,
+	disabled,
 }: PlaylistDrawerProps) {
-  return (
-    <div className="mt-3.5 pt-3 border-t border-zinc-200/80 dark:border-white/10">
-      {/* Header Daftar Putar & Tombol Scroll Khusus */}
-      <div className="flex items-center justify-between mb-2 px-0.5 text-xs font-mono">
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 tracking-wider">
-            DAFTAR PUTAR ({tracks.length})
-          </span>
-          <span className="text-zinc-300 dark:text-zinc-700">•</span>
-          <span className="text-zinc-400 dark:text-zinc-500 font-sans text-[10.5px]">
-            Pilih lagu
-          </span>
-        </div>
+	const trackRef = useRef<HTMLDivElement>(null);
+	const [scrollState, setScrollState] = useState({
+		hasOverflow: false,
+		thumbHeightPct: 100,
+		thumbTopPct: 0,
+	});
 
-        {/* Tombol Scroll Khusus untuk Mempermudah Menggulir Daftar Lagu */}
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => scrollPlaylist('up')}
-            aria-label="Scroll daftar lagu ke atas"
-            title="Scroll ke atas"
-            className="p-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border border-zinc-200/80 dark:border-white/5 transition-colors cursor-pointer focus:outline-none"
-          >
-            <ChevronUp className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollPlaylist('down')}
-            aria-label="Scroll daftar lagu ke bawah"
-            title="Scroll ke bawah"
-            className="p-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border border-zinc-200/80 dark:border-white/5 transition-colors cursor-pointer focus:outline-none"
-          >
-            <ChevronDown className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
+	const syncScrollbar = useCallback(() => {
+		const el = playlistScrollRef.current;
+		if (!el) return;
+		const { scrollTop, scrollHeight, clientHeight } = el;
+		if (scrollHeight <= clientHeight + 1) {
+			setScrollState({
+				hasOverflow: false,
+				thumbHeightPct: 100,
+				thumbTopPct: 0,
+			});
+			return;
+		}
+		const thumbHeightPct = Math.max(18, (clientHeight / scrollHeight) * 100);
+		const maxScroll = scrollHeight - clientHeight;
+		const ratio = maxScroll > 0 ? scrollTop / maxScroll : 0;
+		const thumbTopPct = ratio * (100 - thumbHeightPct);
+		setScrollState({
+			hasOverflow: true,
+			thumbHeightPct,
+			thumbTopPct,
+		});
+	}, [playlistScrollRef]);
 
-      {/* Scrollable Container dengan data-lenis-prevent & overscroll-contain agar tidak men-scroll halaman */}
-      <div
-        ref={playlistScrollRef}
-        data-lenis-prevent
-        className="max-h-36 sm:max-h-40 overflow-y-auto space-y-1 pr-1 font-sans text-xs scrollbar-thin overscroll-contain select-none"
-        style={{ overscrollBehavior: 'contain', touchAction: 'pan-y' }}
-      >
-        {tracks.map((track, idx) => {
-          const isCurrent = idx === currentIndex
-          return (
-            <button
-              key={`${track.id}-${idx}`}
-              type="button"
-              onClick={() => onSelectTrack(idx)}
-              className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all cursor-pointer focus:outline-none ${
-                isCurrent
-                  ? 'bg-blue-50/90 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold border border-blue-500/30 shadow-xs'
-                  : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 border border-transparent'
-              }`}
-            >
-              <div className="flex items-center gap-2.5 truncate">
-                <span
-                  className={`font-mono text-[10.5px] w-5 shrink-0 ${
-                    isCurrent
-                      ? 'text-blue-600 dark:text-blue-400 font-bold'
-                      : 'text-zinc-400 dark:text-zinc-500'
-                  }`}
-                >
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <div className="truncate">
-                  <p className="truncate text-xs font-medium leading-snug">{track.title}</p>
-                  <p className="truncate text-[10.5px] text-zinc-400 dark:text-zinc-500">
-                    {track.artist}
-                  </p>
-                </div>
-              </div>
+	useEffect(() => {
+		syncScrollbar();
+		const el = playlistScrollRef.current;
+		if (!el) return;
+		const resizeObserver =
+			typeof ResizeObserver !== "undefined"
+				? new ResizeObserver(syncScrollbar)
+				: null;
+		resizeObserver?.observe(el);
+		const mutationObserver =
+			typeof MutationObserver !== "undefined"
+				? new MutationObserver(syncScrollbar)
+				: null;
+		mutationObserver?.observe(el, { childList: true });
+		return () => {
+			resizeObserver?.disconnect();
+			mutationObserver?.disconnect();
+		};
+	}, [syncScrollbar, playlistScrollRef]);
 
-              {isCurrent && isPlaying ? (
-                <div className="flex items-end gap-0.5 h-3 shrink-0 ml-2">
-                  <span className="w-0.5 h-full bg-blue-600 dark:bg-blue-400 animate-pulse" />
-                  <span className="w-0.5 h-2/3 bg-blue-600 dark:bg-blue-400 animate-pulse delay-75" />
-                  <span className="w-0.5 h-4/5 bg-blue-600 dark:bg-blue-400 animate-pulse delay-150" />
-                </div>
-              ) : isCurrent ? (
-                <span className="text-[9px] font-mono uppercase text-blue-500/80 px-1 py-0.5 rounded bg-blue-100/50 dark:bg-blue-900/30">
-                  READY
-                </span>
-              ) : null}
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
-})
+	const handleRailPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+		const el = playlistScrollRef.current;
+		const rail = trackRef.current;
+		if (!el || !rail) return;
+		event.preventDefault();
+		const scrollToPointer = (clientY: number) => {
+			const rect = rail.getBoundingClientRect();
+			const ratio = Math.min(
+				1,
+				Math.max(0, (clientY - rect.top) / Math.max(1, rect.height)),
+			);
+			el.scrollTop = ratio * (el.scrollHeight - el.clientHeight);
+		};
+		scrollToPointer(event.clientY);
+		const onMove = (moveEvent: PointerEvent) =>
+			scrollToPointer(moveEvent.clientY);
+		const onUp = () => {
+			window.removeEventListener("pointermove", onMove);
+			window.removeEventListener("pointerup", onUp);
+			window.removeEventListener("pointercancel", onUp);
+		};
+		window.addEventListener("pointermove", onMove);
+		window.addEventListener("pointerup", onUp);
+		window.addEventListener("pointercancel", onUp);
+	};
+
+	return (
+		<div className="island-playlist">
+			<div className="island-playlist-head mono">
+				<span>DAFTAR PUTAR ({tracks.length})</span>
+				<div>
+					<button
+						type="button"
+						aria-label="Scroll daftar lagu ke atas"
+						disabled={disabled}
+						onClick={() => scrollPlaylist("up")}
+					>
+						<ChevronUp size={16} />
+					</button>
+					<button
+						type="button"
+						aria-label="Scroll daftar lagu ke bawah"
+						disabled={disabled}
+						onClick={() => scrollPlaylist("down")}
+					>
+						<ChevronDown size={16} />
+					</button>
+				</div>
+			</div>
+			<div className="island-list-wrap">
+				<div
+					ref={playlistScrollRef}
+					data-lenis-prevent
+					className="island-list"
+					onScroll={syncScrollbar}
+				>
+					{tracks.map((track, idx) => {
+						const isCurrent = idx === currentIndex;
+						return (
+							<button
+								type="button"
+								key={track.id}
+								disabled={disabled}
+								onClick={() => onSelectTrack(idx)}
+								aria-current={isCurrent ? "true" : undefined}
+							>
+								<span className="mono">{String(idx + 1).padStart(2, "0")}</span>
+								<span className="island-list-text">
+									<span>{renderTextWithJa(track.title)}</span>
+									<span>{renderTextWithJa(track.artist)}</span>
+								</span>
+								{isCurrent && isPlaying && (
+									<span className="island-bars" aria-hidden="true">
+										<i />
+										<i />
+										<i />
+									</span>
+								)}
+							</button>
+						);
+					})}
+				</div>
+				{scrollState.hasOverflow && (
+					<div
+						ref={trackRef}
+						className="island-scrollbar"
+						aria-hidden="true"
+						onPointerDown={handleRailPointerDown}
+					>
+						<span
+							className="island-scrollbar-thumb"
+							style={{
+								height: `${scrollState.thumbHeightPct}%`,
+								top: `${scrollState.thumbTopPct}%`,
+							}}
+						/>
+					</div>
+				)}
+			</div>
+		</div>
+	);
+});
