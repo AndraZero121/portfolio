@@ -5,13 +5,13 @@ import { copyFor, type Locale } from "#/content/copy.ts";
 import { getLocale } from "#/paraglide/runtime";
 import Footer from "../Footer"
 
-const EMAIL = "diandraanursasyabandira@gmail.com";
+const EMAIL = "diandraanursasyabandira@proton.me";
 
 const SOCIALS = [
 	["GitHub", "github.com/AndraZero121", "https://github.com/AndraZero121"],
-	["Instagram", "@andrazero121", "https://instagram.com/andrazero121"],
-	["Facebook", "andrazero121", "https://facebook.com/andrazero121"],
-	["X", "@novahoshizora", "https://x.com/novahoshizora"],
+	["Instagram", "@andrazero121", "https://instagram.com/notonlyandra"],
+	["Facebook", "andrazero121", "https://facebook.com/profile.php?id=61596337176226"],
+	["X", "@novahoshizora", "https://x.com/novarsitydigiind"],
 	["YouTube", "@AndraZero121", "https://youtube.com/@AndraZero121"],
 ] as const;
 
@@ -57,7 +57,7 @@ export default function Contact() {
 						</button>
 						<a
 							className="btn"
-							href="https://andrazero121.vercel.app/cv.pdf"
+							href="https://andrazero121.my.id/cv.pdf"
 							target="_blank"
 							rel="noopener noreferrer"
 						>

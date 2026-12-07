@@ -268,15 +268,15 @@ export default function Navbar() {
 		},
 		{
 			label: "Instagram",
-			href: "https://instagram.com/andrazero121",
+			href: "https://instagram.com/notonlyandra",
 			icon: InstagramIcon,
 		},
 		{
 			label: "Facebook",
-			href: "https://facebook.com/andrazero121",
+			href: "https://facebook.com/profile.php?id=61596337176226",
 			icon: FacebookIcon,
 		},
-		{ label: "X", href: "https://x.com/novahoshizora", icon: XIcon },
+		{ label: "X", href: "https://x.com/novarsitydigiind", icon: XIcon },
 		{
 			label: "YouTube",
 			href: "https://youtube.com/@AndraZero121",
@@ -676,7 +676,7 @@ export default function Navbar() {
 										className="!text-white hover:!opacity-80 transition-opacity no-underline font-mono text-xs select-all"
 										style={{ color: "#ffffff" }}
 									>
-										diandraanursasyabandira@gmail.com
+										diandraanursasyabandira@proton.me
 									</a>
 
 									<span className="text-zinc-700 hidden sm:inline-block">
