@@ -1,11 +1,62 @@
-import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import Reveal from "#/components/motion/Reveal";
+import { ArrowUpDown, ArrowUpRight, Maximize2, X } from "lucide-react";
+import { useReducedMotion } from "motion/react";
+import { useMemo, useState } from "react";
 import SectionHeader from "#/components/sections/SectionHeader";
+import {
+	MorphingDialog,
+	MorphingDialogClose,
+	MorphingDialogContainer,
+	MorphingDialogContent,
+	MorphingDialogDescription,
+	MorphingDialogSubtitle,
+	MorphingDialogTitle,
+	MorphingDialogTrigger,
+} from "#/components/ui/morphing-dialog";
 import { copyFor, type Locale } from "#/content/copy.ts";
 import { GALLERY, type GalleryType } from "#/content/gallery.ts";
 import { EASE } from "#/lib/motion";
 import { getLocale } from "#/paraglide/runtime";
+
+type SortBy = "default" | "newest" | "title-asc" | "title-desc" | "type";
+
+const SORT_META: Record<
+	Locale,
+	{
+		label: string;
+		options: ReadonlyArray<{ key: SortBy; label: string }>;
+	}
+> = {
+	id: {
+		label: "Urutkan",
+		options: [
+			{ key: "default", label: "Default" },
+			{ key: "newest", label: "Terbaru" },
+			{ key: "title-asc", label: "Judul A-Z" },
+			{ key: "title-desc", label: "Judul Z-A" },
+			{ key: "type", label: "Kategori" },
+		],
+	},
+	en: {
+		label: "Sorted by",
+		options: [
+			{ key: "default", label: "Default" },
+			{ key: "newest", label: "Newest" },
+			{ key: "title-asc", label: "Title A-Z" },
+			{ key: "title-desc", label: "Title Z-A" },
+			{ key: "type", label: "Category" },
+		],
+	},
+	ja: {
+		label: "並び替え",
+		options: [
+			{ key: "default", label: "標準" },
+			{ key: "newest", label: "新しい順" },
+			{ key: "title-asc", label: "タイトル A-Z" },
+			{ key: "title-desc", label: "タイトル Z-A" },
+			{ key: "type", label: "種別" },
+		],
+	},
+};
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -22,15 +73,16 @@ function PlaceholderArt({ type }: { type: GalleryType }) {
 					y="24"
 					width="352"
 					height="252"
-					fill="none"
+					fill="var(--paper)"
+					fillOpacity="0.65"
 					stroke="currentColor"
-					strokeOpacity="0.3"
+					strokeOpacity="0.32"
 				/>
 				<path
 					d="M24 24l352 252M376 24L24 276"
 					fill="none"
 					stroke="currentColor"
-					strokeOpacity="0.1"
+					strokeOpacity="0.12"
 				/>
 				<g
 					transform="translate(168 112)"
@@ -174,67 +226,46 @@ function PlaceholderArt({ type }: { type: GalleryType }) {
 export default function Gallery() {
 	const locale = getLocale() as Locale;
 	const copy = copyFor(locale);
-	const [openIndex, setOpenIndex] = useState<number | null>(null);
-	const cardRef = useRef<HTMLDivElement>(null);
-	const closeRef = useRef<HTMLButtonElement>(null);
-	const lastFocusRef = useRef<HTMLElement | null>(null);
+	const sortMeta = SORT_META[locale] ?? SORT_META.en;
+	const [sortBy, setSortBy] = useState<SortBy>("default");
 	const reduce = useReducedMotion();
 
-	const close = () => setOpenIndex(null);
-	const go = (direction: number) =>
-		setOpenIndex((current) =>
-			current === null
-				? null
-				: (current + direction + GALLERY.length) % GALLERY.length,
-		);
-
-	useEffect(() => {
-		if (openIndex === null) return;
-		const previous = document.activeElement as HTMLElement | null;
-		lastFocusRef.current = previous;
-		document.documentElement.style.overflow = "hidden";
-		closeRef.current?.focus();
-
-		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key === "Escape") {
-				event.preventDefault();
-				setOpenIndex(null);
-				return;
+	const sortedEntries = useMemo(() => {
+		const indexed = GALLERY.map((item, originalIndex) => ({
+			item,
+			originalIndex,
+		}));
+		if (sortBy === "default") return indexed;
+		return [...indexed].sort((a, b) => {
+			if (sortBy === "newest") {
+				if (b.item.year !== a.item.year) return b.item.year - a.item.year;
+				return a.originalIndex - b.originalIndex;
 			}
-			if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-				const step = event.key === "ArrowLeft" ? -1 : 1;
-				setOpenIndex((current) =>
-					current === null
-						? null
-						: (current + step + GALLERY.length) % GALLERY.length,
-				);
-				return;
+			if (sortBy === "title-asc") {
+				return a.item.title[locale].localeCompare(b.item.title[locale]);
 			}
-			if (event.key !== "Tab" || !cardRef.current) return;
-			const controls = Array.from(
-				cardRef.current.querySelectorAll<HTMLElement>("button, a[href]"),
-			).filter((el) => !el.hasAttribute("hidden") && el.offsetParent !== null);
-			if (!controls.length) return;
-			const first = controls[0];
-			const last = controls[controls.length - 1];
-			if (event.shiftKey && document.activeElement === first) {
-				event.preventDefault();
-				last.focus();
-			} else if (!event.shiftKey && document.activeElement === last) {
-				event.preventDefault();
-				first.focus();
+			if (sortBy === "title-desc") {
+				return b.item.title[locale].localeCompare(a.item.title[locale]);
 			}
-		};
+			const order: Record<GalleryType, number> = {
+				doc: 0,
+				cert: 1,
+				proj: 2,
+			};
+			if (order[a.item.type] !== order[b.item.type]) {
+				return order[a.item.type] - order[b.item.type];
+			}
+			return a.originalIndex - b.originalIndex;
+		});
+	}, [sortBy, locale]);
 
-		window.addEventListener("keydown", onKeyDown);
-		return () => {
-			window.removeEventListener("keydown", onKeyDown);
-			document.documentElement.style.overflow = "";
-			lastFocusRef.current?.focus();
-		};
-	}, [openIndex]);
-
-	const item = openIndex === null ? null : GALLERY[openIndex];
+	const dialogTransition = reduce
+		? { duration: 0 }
+		: ({
+				type: "spring",
+				bounce: 0.08,
+				duration: 0.42,
+			} as const);
 
 	return (
 		<section className="sec" id="gallery">
@@ -242,122 +273,157 @@ export default function Gallery() {
 				<SectionHeader index={copy.gl_ix} title={copy.gl_h} kanji="記録" />
 				<p className="mock">{copy.gl_note}</p>
 
+				<div className="gl-toolbar">
+					<span className="gl-sort-label">
+						<ArrowUpDown size={13} aria-hidden="true" />
+						<span>{sortMeta.label}:</span>
+					</span>
+					<fieldset className="flt gl-sort-group">
+						<legend className="sr-only">{sortMeta.label}</legend>
+						{sortMeta.options.map((opt) => (
+							<button
+								key={opt.key}
+								type="button"
+								className="fb"
+								aria-pressed={sortBy === opt.key}
+								onClick={() => setSortBy(opt.key)}
+							>
+								{opt.label}
+							</button>
+						))}
+					</fieldset>
+				</div>
+
 				<div className="bento">
-					{GALLERY.map((entry, index) => {
+					{sortedEntries.map(({ item: entry, originalIndex }, index) => {
 						const typeLabel =
 							entry.type === "doc"
 								? copy.ty_doc
 								: entry.type === "cert"
 									? copy.ty_cert
 									: copy.ty_proj;
+
 						return (
-							<Reveal
+							<div
 								className={`tile t${index + 1}`}
 								key={`${entry.type}-${entry.title.en}`}
 							>
-								<button
-									type="button"
-									className="tile-button"
-									aria-haspopup="dialog"
-									onClick={() => setOpenIndex(index)}
-								>
-									<div className="art">
-										<PlaceholderArt type={entry.type} />
-									</div>
-									<div className="cap">
-										<span>
-											{typeLabel} · {pad(index + 1)}
-										</span>
-										<i aria-hidden="true">↗</i>
-									</div>
-								</button>
-							</Reveal>
+								<MorphingDialog transition={dialogTransition}>
+									<MorphingDialogTrigger
+										className="tile-button group"
+										ariaLabel={`${entry.title[locale]} (${typeLabel})`}
+									>
+										<div className="art">
+											{entry.image ? (
+												<img
+													src={entry.image.src}
+													alt={entry.title[locale]}
+													width={entry.image.width}
+													height={entry.image.height}
+													loading="lazy"
+												/>
+											) : (
+												<PlaceholderArt type={entry.type} />
+											)}
+										</div>
+
+										<div className="tile-hover-overlay">
+											<div className="tile-hover-meta">
+												<span className="tile-hover-kicker">
+													{typeLabel} · {entry.year} · {pad(originalIndex + 1)}
+												</span>
+												<MorphingDialogTitle className="tile-hover-title">
+													{entry.title[locale]}
+												</MorphingDialogTitle>
+											</div>
+											<span className="tile-expand-ico" aria-hidden="true">
+												<Maximize2 size={14} />
+											</span>
+										</div>
+									</MorphingDialogTrigger>
+
+									<MorphingDialogContainer>
+										<MorphingDialogContent className="mcard">
+											<MorphingDialogClose ariaLabel={copy.cl} className="mx">
+												<X size={16} aria-hidden="true" />
+											</MorphingDialogClose>
+
+											<div className="mimg">
+												{entry.image ? (
+													<img
+														src={entry.image.src}
+														alt={entry.title[locale]}
+														width={entry.image.width}
+														height={entry.image.height}
+														loading="lazy"
+													/>
+												) : (
+													<PlaceholderArt type={entry.type} />
+												)}
+											</div>
+
+											<div className="mbody">
+												<MorphingDialogSubtitle className="mtag">
+													<span>{typeLabel}</span>
+													<span>{entry.year}</span>
+													<span>
+														{pad(originalIndex + 1)} / {pad(GALLERY.length)}
+													</span>
+												</MorphingDialogSubtitle>
+
+												<MorphingDialogTitle className="mcard-title-wrap">
+													<h3>{entry.title[locale]}</h3>
+												</MorphingDialogTitle>
+
+												<MorphingDialogDescription
+													disableLayoutAnimation
+													variants={{
+														initial: reduce
+															? { opacity: 1, y: 0 }
+															: { opacity: 0, y: 10 },
+														animate: {
+															opacity: 1,
+															y: 0,
+															transition: {
+																duration: reduce ? 0 : 0.28,
+																ease: EASE,
+															},
+														},
+														exit: reduce
+															? { opacity: 1, y: 0 }
+															: {
+																	opacity: 0,
+																	y: 6,
+																	transition: { duration: 0.18 },
+																},
+													}}
+												>
+													<p className="md">{entry.description[locale]}</p>
+													<p className="mmk">{copy.gl_note}</p>
+
+													{entry.link && (
+														<div className="mact">
+															<a
+																className="btn p"
+																href={entry.link}
+																target="_blank"
+																rel="noopener noreferrer"
+															>
+																<span>{copy.mo}</span>
+																<ArrowUpRight size={14} aria-hidden="true" />
+															</a>
+														</div>
+													)}
+												</MorphingDialogDescription>
+											</div>
+										</MorphingDialogContent>
+									</MorphingDialogContainer>
+								</MorphingDialog>
+							</div>
 						);
 					})}
 				</div>
 			</div>
-
-			{item && (
-				<motion.div
-					className="mdl"
-					role="dialog"
-					aria-modal="true"
-					aria-labelledby="gallery-title"
-					data-lenis-prevent
-					initial={reduce ? false : { opacity: 0 }}
-					animate={{ opacity: 1 }}
-					transition={{ duration: 0.35, ease: EASE }}
-				>
-					<button
-						className="mbk"
-						type="button"
-						aria-label={copy.cl}
-						onClick={close}
-					/>
-					<div className="mcard" ref={cardRef}>
-						<button
-							className="mx"
-							type="button"
-							aria-label={copy.cl}
-							onClick={close}
-							ref={closeRef}
-						>
-							✕
-						</button>
-						<div className="mimg">
-							<PlaceholderArt type={item.type} />
-						</div>
-						<div className="mbody">
-							<p className="mtag">
-								<span>
-									{item.type === "doc"
-										? copy.ty_doc
-										: item.type === "cert"
-											? copy.ty_cert
-											: copy.ty_proj}
-								</span>
-								<span>
-									{pad((openIndex ?? 0) + 1)} / {pad(GALLERY.length)}
-								</span>
-							</p>
-							<h3 id="gallery-title">{item.title[locale]}</h3>
-							<p className="md">{item.description[locale]}</p>
-							<p className="mmk">{copy.gl_note}</p>
-							<div className="mact">
-								{item.link && (
-									<a
-										className="btn p"
-										href={item.link}
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										{copy.mo} ↗
-									</a>
-								)}
-								<div className="mnav">
-									<button
-										type="button"
-										aria-label={copy.pv}
-										onClick={() => go(-1)}
-									>
-										←
-									</button>
-									<span>
-										{pad((openIndex ?? 0) + 1)} / {pad(GALLERY.length)}
-									</span>
-									<button
-										type="button"
-										aria-label={copy.nx}
-										onClick={() => go(1)}
-									>
-										→
-									</button>
-								</div>
-							</div>
-						</div>
-					</div>
-				</motion.div>
-			)}
 		</section>
 	);
 }
