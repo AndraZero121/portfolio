@@ -17,8 +17,8 @@ function TextShimmerComponent({
 	children,
 	as: Component = "p",
 	className,
-	duration = 2,
-	spread = 2,
+	duration = 1.2,
+	spread = 1.3,
 	textLength,
 	active = true,
 }: TextShimmerProps) {
@@ -39,18 +39,17 @@ function TextShimmerComponent({
 	return (
 		<MotionComponent
 			className={cn(
-				"relative inline-block [--rest-color:#0c0c0c] dark:[--rest-color:#ffffff] [--base-color:#0c0c0c] [--base-gradient-color:#ffffff] dark:[--base-color:#d4d4d8] dark:[--base-gradient-color:#ffffff]",
+				"relative inline-block [--rest-color:#0c0c0c] dark:[--rest-color:#ffffff] [--base-color:#0c0c0c] [--base-gradient-color:#ffffff] dark:[--base-color:#9f9fa9] dark:[--base-gradient-color:#ffffff]",
 				isAnimating
 					? [
 							"bg-[length:250%_100%,auto] bg-clip-text text-transparent",
-							"[background-repeat:no-repeat,padding-box] [--bg:linear-gradient(105deg,#0000_calc(50%-var(--spread)),rgba(255,255,255,0.65)_calc(50%-var(--spread)*0.45),var(--base-gradient-color)_50%,rgba(255,255,255,0.65)_calc(50%+var(--spread)*0.45),#0000_calc(50%+var(--spread)))]",
-							"dark:drop-shadow-[0_0_10px_rgba(255,255,255,0.75)]",
+							"[background-repeat:no-repeat,padding-box] [--bg:linear-gradient(100deg,#0000_calc(50%-var(--spread)),var(--base-gradient-color)_50%,#0000_calc(50%+var(--spread)))]",
 						]
 					: "text-[var(--rest-color)]",
 				className,
 			)}
-			initial={isAnimating ? { backgroundPosition: "120% center" } : false}
-			animate={isAnimating ? { backgroundPosition: "-20% center" } : undefined}
+			initial={isAnimating ? { backgroundPosition: "100% center" } : false}
+			animate={isAnimating ? { backgroundPosition: "0% center" } : undefined}
 			transition={
 				isAnimating
 					? {

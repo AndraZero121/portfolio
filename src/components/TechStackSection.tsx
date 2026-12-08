@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Reveal from "#/components/motion/Reveal";
 import SectionHeader from "#/components/sections/SectionHeader";
 import { copyFor, type Locale } from "#/content/copy.ts";
@@ -6,14 +7,21 @@ import { getLocale } from "#/paraglide/runtime";
 
 function Chip({ name, primary }: { name: string; primary: boolean }) {
 	const icon = iconFor(name);
+	const chipStyle = icon
+		? ({
+				"--brand-on-dark": icon.onDark,
+				"--brand-on-light": icon.onLight,
+			} as CSSProperties)
+		: undefined;
+
 	return (
-		<span className={`chip${primary ? "" : " m2"}`}>
+		<span className={`chip${primary ? "" : " m2"}`} style={chipStyle}>
 			{icon && (
 				<svg viewBox="0 0 24 24" aria-hidden="true">
 					<path d={icon.path} fill="currentColor" />
 				</svg>
 			)}
-			{name}
+			<span>{name}</span>
 		</span>
 	);
 }

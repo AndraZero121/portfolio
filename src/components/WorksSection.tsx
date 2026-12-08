@@ -1,35 +1,60 @@
+import { Code2, ExternalLink } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { siGithub } from "simple-icons";
 import Reveal from "#/components/motion/Reveal";
 import SectionHeader from "#/components/sections/SectionHeader";
 import { copyFor, type Locale } from "#/content/copy.ts";
+import { iconFor } from "#/content/stack.ts";
 import { getLocale } from "#/paraglide/runtime";
 import { DEFAULT_WORKS, getWorksFn, type WorkRepo } from "#/server/works";
 
 type Filter = "all" | "AndraZero121" | "untrustnova";
-type Status = "loading" | "ready" | "error";
 
 const pad = (value: number) => String(value).padStart(2, "0");
+
+function GithubBadgeIcon() {
+	return (
+		<svg viewBox="0 0 24 24" className="wk-link-ico" aria-hidden="true">
+			<path d={siGithub.path} fill="currentColor" />
+		</svg>
+	);
+}
+
+function TechStackPill({ name }: { name: string }) {
+	const icon = iconFor(name);
+	return (
+		<span className="wk-stack-pill">
+			{icon ? (
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d={icon.path} fill="currentColor" />
+				</svg>
+			) : (
+				<Code2 size={12} aria-hidden="true" />
+			)}
+			<span>{name}</span>
+		</span>
+	);
+}
 
 export default function WorksSection() {
 	const locale = getLocale() as Locale;
 	const copy = copyFor(locale);
 	const [works, setWorks] = useState<WorkRepo[]>(DEFAULT_WORKS);
 	const [filter, setFilter] = useState<Filter>("all");
-	const [status, setStatus] = useState<Status>("loading");
 	const [attempt, setAttempt] = useState(0);
+	const [fetchError, setFetchError] = useState(false);
 
 	useEffect(() => {
 		void attempt;
 		let active = true;
-		setStatus("loading");
+		setFetchError(false);
 		getWorksFn()
 			.then((data) => {
-				if (!active) return;
+				if (!active || !Array.isArray(data) || data.length === 0) return;
 				setWorks(data);
-				setStatus("ready");
 			})
 			.catch(() => {
-				if (active) setStatus("error");
+				if (active) setFetchError(true);
 			});
 		return () => {
 			active = false;
@@ -57,41 +82,34 @@ export default function WorksSection() {
 			<div className="wrap">
 				<SectionHeader index={copy.wk_ix} title={copy.wk_h} kanji="実績" />
 
-				<fieldset className="flt">
-					<legend className="sr-only">{copy.wk_h}</legend>
-					{filters.map(([value, label]) => (
-						<button
-							className="fb"
-							key={value}
-							type="button"
-							aria-pressed={filter === value}
-							onClick={() => setFilter(value)}
-						>
-							{label} · {count(value)}
-						</button>
-					))}
-				</fieldset>
+				<div className="wk-toolbar">
+					<fieldset className="flt">
+						<legend className="sr-only">{copy.wk_h}</legend>
+						{filters.map(([value, label]) => (
+							<button
+								className="fb"
+								key={value}
+								type="button"
+								aria-pressed={filter === value}
+								onClick={() => setFilter(value)}
+							>
+								{label} · {count(value)}
+							</button>
+						))}
+					</fieldset>
 
-				{status === "loading" && (
-					<p className="mono text-sm text-mute py-8">Memuat karya...</p>
-				)}
-
-				{status === "error" && (
-					<div className="mono text-sm text-mute py-8 flex flex-wrap gap-4 items-center">
-						<span>
-							Karya tidak dapat dimuat. Periksa koneksi, lalu coba lagi.
-						</span>
+					{fetchError && (
 						<button
-							className="btn"
+							className="btn wk-retry-btn"
 							type="button"
 							onClick={() => setAttempt((n) => n + 1)}
 						>
-							Coba lagi
+							Muat ulang GitHub
 						</button>
-					</div>
-				)}
+					)}
+				</div>
 
-				{status === "ready" && visible.length === 0 && (
+				{visible.length === 0 ? (
 					<div className="mono text-sm text-mute py-8 flex flex-wrap gap-4 items-center">
 						<span>Belum ada karya untuk filter ini.</span>
 						<button
@@ -102,9 +120,7 @@ export default function WorksSection() {
 							{copy.all}
 						</button>
 					</div>
-				)}
-
-				{status === "ready" && visible.length > 0 && (
+				) : (
 					<div className="wl">
 						{visible.map((work, index) => {
 							const year = Number.parseInt(work.updatedAt.slice(0, 4), 10);
@@ -119,6 +135,15 @@ export default function WorksSection() {
 									</div>
 									<div className="wk-body">
 										<p className="ds">{work.description}</p>
+
+										{work.techStack.length > 0 && (
+											<div className="wk-stacks">
+												{work.techStack.map((tech) => (
+													<TechStackPill key={tech} name={tech} />
+												))}
+											</div>
+										)}
+
 										{work.topics.length > 0 && (
 											<div className="tp">
 												{work.topics.map((topic) => (
@@ -141,7 +166,9 @@ export default function WorksSection() {
 												target="_blank"
 												rel="noopener noreferrer"
 											>
-												GitHub ↗
+												<GithubBadgeIcon />
+												<span>GitHub</span>
+												<span aria-hidden="true">↗</span>
 											</a>
 											{work.liveUrl && (
 												<a
@@ -149,7 +176,13 @@ export default function WorksSection() {
 													target="_blank"
 													rel="noopener noreferrer"
 												>
-													Live ↗
+													<ExternalLink
+														size={13}
+														className="wk-link-ico"
+														aria-hidden="true"
+													/>
+													<span>Live</span>
+													<span aria-hidden="true">↗</span>
 												</a>
 											)}
 										</div>

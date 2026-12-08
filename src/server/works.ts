@@ -13,6 +13,7 @@ export interface WorkRepo {
 	stars: number;
 	forks: number;
 	topics: string[];
+	techStack: string[];
 	githubUrl: string;
 	liveUrl?: string | null;
 	updatedAt: string;
@@ -20,68 +21,95 @@ export interface WorkRepo {
 
 export const DEFAULT_WORKS: WorkRepo[] = [
 	{
-		id: "rusters-core",
-		name: "rusters-core",
-		owner: "untrustnova",
-		repoFullName: "untrustnova/rusters-core",
-		title: "rusters-core",
-		jpTitle: "コアエンジン",
+		id: "kuzunoha",
+		name: "kuzunoha",
+		owner: "AndraZero121",
+		repoFullName: "AndraZero121/kuzunoha",
+		title: "kuzunoha",
+		jpTitle: "リアルタイム監視基盤",
 		description:
-			"The high-performance core engine and runtime foundation for the Rusters framework ecosystem written in Rust.",
-		language: "Rust",
-		languageColor: "#dea584",
-		stars: 0,
+			"A Self-Hosted Real-Time Uptime & Log Telemetry Dashboard powered by a Rust telemetry engine, SQLite, and React.",
+		language: "TypeScript",
+		languageColor: "#3178c6",
+		stars: 1,
 		forks: 0,
-		topics: ["core", "engine", "rust", "system"],
-		githubUrl: "https://github.com/untrustnova/rusters-core",
+		topics: [
+			"dashboard",
+			"log-telementry",
+			"realtime",
+			"realtime-uptime",
+			"rust",
+			"sqlite",
+			"vite-react",
+		],
+		techStack: ["TypeScript", "Rust", "React", "Vite", "SQLite", "Docker"],
+		githubUrl: "https://github.com/AndraZero121/kuzunoha",
 		liveUrl: null,
-		updatedAt: "2026-08-09T10:36:45Z",
+		updatedAt: "2026-12-01T03:40:31Z",
 	},
 	{
-		id: "rusters-cli",
-		name: "rusters-cli",
-		owner: "untrustnova",
-		repoFullName: "untrustnova/rusters-cli",
-		title: "rusters-cli",
-		jpTitle: "CLIフレームワーク",
+		id: "andra-portfolio",
+		name: "andra-portfolio",
+		owner: "AndraZero121",
+		repoFullName: "AndraZero121/portfolio",
+		title: "andra-portfolio",
+		jpTitle: "本ポートフォリオサイト",
 		description:
-			"Modern developer CLI tool for the Rusters framework, inspired by Laravel artisan experience for Rust developers.",
-		language: "Rust",
-		languageColor: "#dea584",
-		stars: 0,
+			"Official Repo For My Portfolio Website built with TanStack Start, React, Tailwind CSS, Motion, Lenis, and Bun.",
+		language: "TypeScript",
+		languageColor: "#3178c6",
+		stars: 1,
 		forks: 0,
-		topics: ["cli", "framework", "rust", "rust-cli", "rusters"],
-		githubUrl: "https://github.com/untrustnova/rusters-cli",
-		liveUrl: null,
-		updatedAt: "2026-08-09T10:36:50Z",
+		topics: [
+			"lenis",
+			"motion",
+			"portfolio",
+			"portfolio-website",
+			"react",
+			"tailwindcss",
+			"tanstack",
+		],
+		techStack: [
+			"TypeScript",
+			"React",
+			"TanStack",
+			"Tailwind CSS",
+			"Motion",
+			"Bun",
+			"Vite",
+		],
+		githubUrl: "https://github.com/AndraZero121/portfolio",
+		liveUrl: "https://andrazero121.my.id",
+		updatedAt: "2026-12-08T02:08:15Z",
 	},
 	{
-		id: "nova",
-		name: "nova",
-		owner: "untrustnova",
-		repoFullName: "untrustnova/nova",
-		title: "nova.js",
-		jpTitle: "バックエンドフレームワーク",
+		id: "shiroko-nn-code-php",
+		name: "shiroko-nn-code-php",
+		owner: "AndraZero121",
+		repoFullName: "AndraZero121/shiroko-nn-code-php",
+		title: "shiroko-nn-code-php",
+		jpTitle: "ASCIIエンコードエンジン",
 		description:
-			"Nova.js is a lightweight web framework based on JavaScript and Bun, powered by Seishiro runtime core.",
-		language: "JavaScript",
-		languageColor: "#f7df1e",
-		stars: 0,
+			"Convert the String Text into ASCII Based structural representations with custom Shiroko behavior.",
+		language: "PHP",
+		languageColor: "#777bb4",
+		stars: 3,
 		forks: 0,
-		topics: ["framework", "nova", "novajs", "seishiro", "seishiroapi"],
-		githubUrl: "https://github.com/untrustnova/nova",
-		liveUrl: "https://untrustnova.github.io/novaweb",
-		updatedAt: "2026-07-22T12:52:30Z",
+		topics: ["ascii", "asciidoc", "converter", "php"],
+		techStack: ["PHP", "HTML5", "CSS3"],
+		githubUrl: "https://github.com/AndraZero121/shiroko-nn-code-php",
+		liveUrl: "https://shiroko-converter.rf.gd/?i=1",
+		updatedAt: "2026-12-04T02:15:05Z",
 	},
 	{
 		id: "zarman-creative-showcase",
 		name: "zarman-creative-showcase",
 		owner: "untrustnova",
 		repoFullName: "untrustnova/zarman-creative-showcase",
-		title: "zarman-creative",
+		title: "zarman-creative-showcase",
 		jpTitle: "クリエイティブポートフォリオ",
 		description:
-			"Interactive high-end showcase website crafted for @AsiffZR with React, Motion, and smooth aesthetic micro-interactions.",
+			"Interactive showcase portfolio website crafted for @AsiffZR with React, Vite, Motion, and high-polish transitions.",
 		language: "TypeScript",
 		languageColor: "#3178c6",
 		stars: 0,
@@ -94,111 +122,144 @@ export const DEFAULT_WORKS: WorkRepo[] = [
 			"showcase",
 			"vite",
 		],
+		techStack: [
+			"TypeScript",
+			"React",
+			"Vite",
+			"Tailwind CSS",
+			"Motion",
+			"Three.js",
+			"GSAP",
+		],
 		githubUrl: "https://github.com/untrustnova/zarman-creative-showcase",
 		liveUrl: "https://zarman-creative.vercel.app",
 		updatedAt: "2026-09-10T10:12:18Z",
 	},
 	{
-		id: "portfolio",
-		name: "portfolio",
-		owner: "AndraZero121",
-		repoFullName: "AndraZero121/portfolio",
-		title: "andra-portfolio",
-		jpTitle: "本ポートフォリオサイト",
+		id: "rusters-core",
+		name: "rusters-core",
+		owner: "untrustnova",
+		repoFullName: "untrustnova/rusters-core",
+		title: "rusters-core",
+		jpTitle: "コアエンジン",
 		description:
-			"Production portfolio website built with TanStack Start, Tailwind CSS v4, Motion, Lenis, and Japanese modernist aesthetic.",
-		language: "TypeScript",
-		languageColor: "#3178c6",
+			"The high-performance core runtime engine for the Rusters ecosystem, engineered in Rust.",
+		language: "Rust",
+		languageColor: "#dea584",
 		stars: 0,
 		forks: 0,
-		topics: [
-			"lenis",
-			"motion",
-			"portfolio",
-			"react",
-			"tailwindcss",
-			"tanstack",
-		],
-		githubUrl: "https://github.com/AndraZero121/portfolio",
-		liveUrl: "https://andrazero121.vercel.app",
-		updatedAt: "2026-10-21T05:00:20Z",
+		topics: ["core", "engine", "rust", "system"],
+		techStack: ["Rust"],
+		githubUrl: "https://github.com/untrustnova/rusters-core",
+		liveUrl: null,
+		updatedAt: "2026-08-09T10:36:45Z",
 	},
 	{
-		id: "docs-horizon",
-		name: "docs-horizon",
-		owner: "AndraZero121",
-		repoFullName: "AndraZero121/docs-horizon",
-		title: "docs-horizon",
-		jpTitle: "型変換ジェネレーター",
+		id: "rusters-cli",
+		name: "rusters-cli",
+		owner: "untrustnova",
+		repoFullName: "untrustnova/rusters-cli",
+		title: "rusters-cli",
+		jpTitle: "CLIフレームワーク",
 		description:
-			"Developer utility that converts database model and controller columns into type-safe JavaScript and TypeScript definitions.",
-		language: "PHP",
-		languageColor: "#777bb4",
+			"Rust-based developer CLI and web framework inspired by the Laravel artisan workflow.",
+		language: "Rust",
+		languageColor: "#dea584",
 		stars: 0,
 		forks: 0,
-		topics: ["api", "converter", "docs-generator"],
-		githubUrl: "https://github.com/AndraZero121/docs-horizon",
+		topics: ["cli", "framework", "rust", "rust-cli", "rusters"],
+		techStack: ["Rust", "Vue", "CSS3", "Go Template"],
+		githubUrl: "https://github.com/untrustnova/rusters-cli",
 		liveUrl: null,
-		updatedAt: "2025-10-02T01:34:51Z",
+		updatedAt: "2026-08-09T10:36:50Z",
 	},
 	{
-		id: "shiroko-nn-code-php",
-		name: "shiroko-nn-code-php",
-		owner: "AndraZero121",
-		repoFullName: "AndraZero121/shiroko-nn-code-php",
-		title: "shiroko-nn-code",
-		jpTitle: "ASCIIエンコードエンジン",
+		id: "nova",
+		name: "nova",
+		owner: "untrustnova",
+		repoFullName: "untrustnova/nova",
+		title: "nova",
+		jpTitle: "バックエンドフレームワーク",
 		description:
-			"String and text conversion engine transforming input into ASCII-based structural representations with custom presets.",
-		language: "PHP",
-		languageColor: "#777bb4",
-		stars: 3,
+			"Nova.js is a lightweight web framework built on JavaScript and Bun, powered by Seishiro core.",
+		language: "JavaScript",
+		languageColor: "#f7df1e",
+		stars: 0,
 		forks: 0,
-		topics: ["ascii", "asciidoc", "converter", "php"],
-		githubUrl: "https://github.com/AndraZero121/shiroko-nn-code-php",
-		liveUrl: "https://shiroko-ascii-az.infinityfree.com",
-		updatedAt: "2025-11-12T01:57:58Z",
-	},
-	{
-		id: "perpustakaan",
-		name: "perpustakaan",
-		owner: "AndraZero121",
-		repoFullName: "AndraZero121/perpustakaan",
-		title: "perpustakaan-online",
-		jpTitle: "図書管理システム",
-		description:
-			"Full-featured online library management application with member loans, catalog indexing, and administrative dashboards.",
-		language: "PHP",
-		languageColor: "#777bb4",
-		stars: 1,
-		forks: 0,
-		topics: ["library", "management", "php", "web"],
-		githubUrl: "https://github.com/AndraZero121/perpustakaan",
-		liveUrl: null,
-		updatedAt: "2025-03-24T03:51:43Z",
-	},
-	{
-		id: "kasir",
-		name: "kasir",
-		owner: "AndraZero121",
-		repoFullName: "AndraZero121/kasir",
-		title: "kasir-crocodic",
-		jpTitle: "レジ管理システム",
-		description:
-			"Point-of-sale cashier application developed during the Crocodic Industrial Class, handling transactions and inventory.",
-		language: "PHP",
-		languageColor: "#777bb4",
-		stars: 2,
-		forks: 1,
-		topics: ["cashier", "pos", "php"],
-		githubUrl: "https://github.com/AndraZero121/kasir",
-		liveUrl: null,
-		updatedAt: "2025-10-02T01:36:37Z",
+		topics: ["framework", "nova", "novajs", "seishiro", "seishiroapi"],
+		techStack: ["JavaScript", "Bun", "Vue"],
+		githubUrl: "https://github.com/untrustnova/nova",
+		liveUrl: "https://untrustnova.github.io/novaweb",
+		updatedAt: "2026-07-22T12:52:30Z",
 	},
 ];
 
+const TOPIC_TO_STACK: Record<string, string[]> = {
+	rust: ["Rust"],
+	sqlite: ["SQLite"],
+	"vite-react": ["Vite", "React"],
+	react: ["React"],
+	vite: ["Vite"],
+	tailwindcss: ["Tailwind CSS"],
+	tanstack: ["TanStack"],
+	motion: ["Motion"],
+	php: ["PHP"],
+	docker: ["Docker"],
+};
+
+const LANG_NORMALIZE: Record<string, string> = {
+	CSS: "CSS3",
+	HTML: "HTML5",
+	Dockerfile: "Docker",
+};
+
+function cleanRepoDescription(
+	raw: string | null | undefined,
+	fallback: string,
+) {
+	if (!raw || typeof raw !== "string") return fallback;
+	const cleaned = raw
+		.replace(
+			/^[\p{Emoji_Presentation}\p{Extended_Pictographic}[\]\s😛|¦•·]+/gu,
+			"",
+		)
+		.trim();
+	return cleaned.length > 0 ? cleaned : fallback;
+}
+
+function mergeTechStacks(
+	baseStack: string[],
+	languagesObj: Record<string, number> | null,
+	topics: string[],
+): string[] {
+	const result: string[] = [...baseStack];
+	const add = (label: string) => {
+		const normalized = LANG_NORMALIZE[label] ?? label;
+		if (!result.includes(normalized)) result.push(normalized);
+	};
+
+	if (languagesObj) {
+		for (const lang of Object.keys(languagesObj)) {
+			add(lang);
+		}
+	}
+	for (const topic of topics) {
+		const mapped = TOPIC_TO_STACK[topic.toLowerCase()];
+		if (mapped) {
+			for (const entry of mapped) add(entry);
+		}
+	}
+	return result.slice(0, 8);
+}
+
+let worksCache: { timestamp: number; data: WorkRepo[] } | null = null;
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
 export const getWorksFn = createServerFn({ method: "GET" }).handler(
 	async (): Promise<WorkRepo[]> => {
+		if (worksCache && Date.now() - worksCache.timestamp < CACHE_TTL_MS) {
+			return worksCache.data;
+		}
 		try {
 			const headers: Record<string, string> = {
 				"User-Agent": "andra-portfolio-app",
@@ -214,19 +275,39 @@ export const getWorksFn = createServerFn({ method: "GET" }).handler(
 					const controller = new AbortController();
 					const timeoutId = setTimeout(() => controller.abort(), 3500);
 					try {
-						const res = await fetch(
-							`https://api.github.com/repos/${work.repoFullName}`,
-							{
+						const [repoRes, langsRes] = await Promise.all([
+							fetch(`https://api.github.com/repos/${work.repoFullName}`, {
 								headers,
 								signal: controller.signal,
-							},
-						);
+							}),
+							fetch(
+								`https://api.github.com/repos/${work.repoFullName}/languages`,
+								{
+									headers,
+									signal: controller.signal,
+								},
+							),
+						]);
 
-						if (!res.ok) {
+						if (!repoRes.ok) {
 							return work;
 						}
 
-						const data = await res.json();
+						const data = await repoRes.json();
+						const langsData: Record<string, number> | null = langsRes.ok
+							? await langsRes.json()
+							: null;
+
+						const nextTopics =
+							Array.isArray(data.topics) && data.topics.length > 0
+								? data.topics
+								: work.topics;
+
+						const detectedLang =
+							data.language && data.language !== "HTML"
+								? data.language
+								: work.language;
+
 						return {
 							...work,
 							stars:
@@ -237,11 +318,13 @@ export const getWorksFn = createServerFn({ method: "GET" }).handler(
 								typeof data.forks_count === "number"
 									? data.forks_count
 									: work.forks,
-							description: data.description || work.description,
-							topics:
-								Array.isArray(data.topics) && data.topics.length > 0
-									? data.topics
-									: work.topics,
+							language: detectedLang,
+							description: cleanRepoDescription(
+								data.description,
+								work.description,
+							),
+							topics: nextTopics,
+							techStack: mergeTechStacks(work.techStack, langsData, nextTopics),
 							liveUrl: data.homepage
 								? data.homepage.startsWith("http")
 									? data.homepage
@@ -257,6 +340,7 @@ export const getWorksFn = createServerFn({ method: "GET" }).handler(
 				}),
 			);
 
+			worksCache = { timestamp: Date.now(), data: updatedWorks };
 			return updatedWorks;
 		} catch (err) {
 			console.warn("GitHub API fetch fallback to static dataset:", err);

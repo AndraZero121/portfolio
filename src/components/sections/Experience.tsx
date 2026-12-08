@@ -37,7 +37,7 @@ export default function Experience() {
 				<div className="cr">
 					<a
 						className="btn"
-						href="https://andrazero121.vercel.app/cv.pdf"
+						href="https://andrazero121.my.id/cv.pdf"
 						target="_blank"
 						rel="noopener noreferrer"
 					>

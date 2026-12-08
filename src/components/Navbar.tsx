@@ -325,13 +325,13 @@ export default function Navbar() {
 						<TextShimmer
 							as="span"
 							active={isBrandHovered}
-							duration={1.15}
-							spread={2.6}
+							duration={1.05}
+							spread={1.25}
 							textLength={14}
 							className={`py-0.5 px-1 flex items-baseline select-none ${
 								isOpen
-									? "[--rest-color:#ffffff] [--base-color:#d4d4d8] [--base-gradient-color:#ffffff]"
-									: "[--rest-color:#0c0c0c] dark:[--rest-color:#ffffff] [--base-color:#0c0c0c] dark:[--base-color:#d4d4d8] [--base-gradient-color:#ffffff]"
+									? "[--rest-color:#ffffff] [--base-color:#a1a1aa] [--base-gradient-color:#ffffff]"
+									: "[--rest-color:#0c0c0c] dark:[--rest-color:#ffffff] [--base-color:#0c0c0c] dark:[--base-color:#a1a1aa] [--base-gradient-color:#ffffff]"
 							}`}
 						>
 							<span className="font-bold tracking-tight text-base sm:text-lg">
