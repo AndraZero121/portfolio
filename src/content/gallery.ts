@@ -44,9 +44,9 @@ export const GALLERY: GalleryItem[] = [
 			ja: "LKS 3位",
 		},
 		description: {
-			id: "Sertifikat Juara 3 LKS yang diraih di SMKN 8 Semarang.",
-			en: "Certificate for 3rd place at LKS, held at SMKN 8 Semarang.",
-			ja: "SMKN 8 Semarangで開催されたLKS 3位の賞状。",
+			id: "Sertifikat Juara 3 LKS Web Technologies tingkat Kota Semarang dari MKKS SMK Kota Semarang, 30 November 2024.",
+			en: "Certificate for 3rd place in Web Technologies at LKS, awarded by MKKS SMK Kota Semarang on 30 November 2024.",
+			ja: "2024年11月30日、MKKS SMK Kota Semarangから授与されたLKS Web Technologies 3位の賞状。",
 		},
 		image: {
 			src: "/sertifikatlksjuara3.jpg",
@@ -80,9 +80,9 @@ export const GALLERY: GalleryItem[] = [
 			ja: "Bank Jateng Syariah",
 		},
 		description: {
-			id: "Piagam penghargaan dari Bank Jateng Syariah pada masa Kelas Industri.",
-			en: "Certificate of appreciation from Bank Jateng Syariah during the Industry Class.",
-			ja: "産業クラス期間中にBank Jateng Syariahから授与された表彰状。",
+			id: "Piagam penghargaan peserta Lomba Web Design and Development tingkat SMA/SMK sederajat dalam Milead ke-17 Bank Jateng Syariah, Semarang, 16 Juli 2025.",
+			en: "Certificate of participation in the Web Design and Development competition for SMA/SMK students at the 17th Milead of Bank Jateng Syariah, Semarang, 16 July 2025.",
+			ja: "2025年7月16日、セマランで開催されたBank Jateng Syariah第17回MileadのWebデザイン・開発コンテスト（SMA/SMK相当）参加証。",
 		},
 		image: {
 			src: "/piagambankjateng.jpg",
@@ -168,9 +168,9 @@ export const GALLERY: GalleryItem[] = [
 			ja: "産業クラス修了証",
 		},
 		description: {
-			id: "Sertifikat kelulusan Kelas Web Backend Level Advance di Crocodic Academy untuk SMK Palapa Semarang, 2026.",
-			en: "Completion certificate for the Advanced Web Backend Class at Crocodic Academy, issued to SMK Palapa Semarang in 2026.",
-			ja: "2026年にSMK Palapa Semarangへ発行されたCrocodic AcademyのWebバックエンド上級クラス修了証。",
+			id: "Sertifikat kelulusan Kelas Web Backend Level Advance Crocodic Academy yang diberikan kepada Diandra Anursa Syabandira dari SMK Palapa Semarang, 2026.",
+			en: "Completion certificate for the Advanced Web Backend Class at Crocodic Academy, awarded to Diandra Anursa Syabandira of SMK Palapa Semarang in 2026.",
+			ja: "2026年、SMK Palapa SemarangのDiandra Anursa Syabandiraへ授与されたCrocodic Academy Webバックエンド上級クラス修了証。",
 		},
 		image: {
 			src: "/kelasindustri.webp",

@@ -1321,6 +1321,13 @@ input,
   grid-row: span 1;
 }
 
+.t9,
+.t10,
+.t11 {
+  grid-column: span 4;
+  grid-row: span 1;
+}
+
 .art {
   position: absolute;
   inset: 0;
@@ -2411,6 +2418,13 @@ input,
   .t7,
   .t8 {
     grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  .t9,
+  .t10,
+  .t11 {
+    grid-column: span 2;
     grid-row: span 1;
   }
 

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -73,6 +73,35 @@ test("certificate copy is localized and the LKS year matches the photo", () => {
 test("items without a photo stay honest as placeholders", () => {
 	assert.equal(GALLERY.filter((item) => !item.image).length, 5);
 	assert.ok(GALLERY.every((item) => item.placeholder === true));
+});
+
+test("every gallery tile class has grid spans", () => {
+	const css = readFileSync("src/styles.css", "utf8");
+	for (let index = 1; index <= GALLERY.length; index++) {
+		const rule = new RegExp(
+			`\\.t${index}[^{]*\\{[^}]*grid-column:[^}]*grid-row:`,
+		);
+		assert.match(css, rule, `tile t${index}`);
+	}
+});
+
+test("certificate descriptions match the visible documents", () => {
+	const lks = GALLERY.find((item) => item.title.id === "Juara 3 LKS");
+	assert.match(lks?.description.id ?? "", /MKKS SMK Kota Semarang/);
+	assert.doesNotMatch(lks?.description.id ?? "", /SMKN 8/);
+
+	const bank = GALLERY.find((item) => item.title.id === "Bank Jateng Syariah");
+	assert.match(bank?.description.en ?? "", /17th Milead/);
+	assert.doesNotMatch(bank?.description.id ?? "", /Kelas Industri/);
+
+	const kelas = GALLERY.find(
+		(item) => item.title.id === "Sertifikat Kelulusan Kelas Industri",
+	);
+	assert.match(
+		kelas?.description.en ?? "",
+		/awarded to Diandra Anursa Syabandira/,
+	);
+	assert.doesNotMatch(kelas?.description.en ?? "", /issued to SMK Palapa/);
 });
 
 test("RichText extracts anchor href URL instead of full tag", () => {
