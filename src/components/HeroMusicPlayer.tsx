@@ -22,6 +22,7 @@ import {
 	useReducedMotion,
 } from "motion/react";
 import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
+import { TextLoop } from "#/components/ui/text-loop";
 import { EASE } from "#/lib/motion";
 import { getMusicTracksFn } from "#/server/music";
 
@@ -125,32 +126,39 @@ export const PLAYLIST: Track[] = [
 	},
 ];
 
-const COVER_PALETTES: Record<string, readonly [string, string, string]> = {
-	vd3IlOjSUGQ: ["217, 119, 6", "190, 24, 93", "251, 146, 60"],
-	F64yFFnZfkI: ["37, 99, 235", "79, 70, 229", "96, 165, 250"],
-	RCltAg_iK0E: ["220, 38, 38", "147, 51, 234", "248, 113, 113"],
-	Soy4jGPHr3g: ["225, 29, 72", "192, 38, 211", "251, 113, 133"],
-	Cs70yKJmUvs: ["109, 40, 217", "67, 56, 202", "167, 139, 250"],
-	QkSCy3r8N9M: ["14, 116, 144", "37, 99, 235", "56, 189, 248"],
-	YExL2ilCMLs: ["29, 78, 216", "14, 165, 233", "96, 165, 250"],
-	VFOg6mHtZcA: ["219, 39, 119", "234, 88, 12", "244, 114, 182"],
-	aOfbMnp37xY: ["234, 88, 12", "225, 29, 72", "251, 146, 60"],
-	PCp2iXA1uLE: ["13, 148, 136", "5, 150, 105", "45, 212, 191"],
-	n7VZxg9pxkg: ["30, 64, 175", "185, 28, 28", "96, 165, 250"],
-	J5Z7tIq7bco: ["180, 83, 9", "124, 45, 18", "245, 158, 11"],
-	FocFked1TbQ: ["194, 65, 12", "159, 18, 57", "251, 146, 60"],
-	aeisMKwtDvU: ["236, 72, 153", "124, 58, 237", "244, 114, 182"],
-	W6j7ntV7848: ["6, 182, 212", "59, 130, 246", "103, 232, 249"],
+type CoverPalette = readonly [string, string, string, string];
+
+const COVER_PALETTES: Record<string, CoverPalette> = {
+	vd3IlOjSUGQ: ["217, 119, 6", "190, 24, 93", "251, 146, 60", "146, 64, 14"],
+	F64yFFnZfkI: ["37, 99, 235", "79, 70, 229", "96, 165, 250", "30, 58, 138"],
+	RCltAg_iK0E: ["220, 38, 38", "147, 51, 234", "248, 113, 113", "136, 19, 55"],
+	Soy4jGPHr3g: ["225, 29, 72", "192, 38, 211", "251, 113, 133", "112, 26, 117"],
+	Cs70yKJmUvs: ["109, 40, 217", "67, 56, 202", "167, 139, 250", "49, 46, 129"],
+	QkSCy3r8N9M: ["14, 116, 144", "37, 99, 235", "56, 189, 248", "15, 118, 110"],
+	YExL2ilCMLs: ["29, 78, 216", "14, 165, 233", "96, 165, 250", "30, 64, 175"],
+	VFOg6mHtZcA: ["219, 39, 119", "234, 88, 12", "244, 114, 182", "157, 23, 77"],
+	aOfbMnp37xY: ["234, 88, 12", "225, 29, 72", "251, 146, 60", "154, 52, 18"],
+	PCp2iXA1uLE: ["13, 148, 136", "5, 150, 105", "45, 212, 191", "17, 94, 89"],
+	n7VZxg9pxkg: ["30, 64, 175", "185, 28, 28", "96, 165, 250", "127, 29, 29"],
+	J5Z7tIq7bco: ["180, 83, 9", "124, 45, 18", "245, 158, 11", "120, 53, 15"],
+	FocFked1TbQ: ["194, 65, 12", "159, 18, 57", "251, 146, 60", "136, 19, 55"],
+	aeisMKwtDvU: ["236, 72, 153", "124, 58, 237", "244, 114, 182", "131, 24, 67"],
+	W6j7ntV7848: ["6, 182, 212", "59, 130, 246", "103, 232, 249", "21, 94, 117"],
 };
 
-const FALLBACK_PALETTES: ReadonlyArray<readonly [string, string, string]> = [
-	["217, 119, 6", "190, 24, 93", "251, 146, 60"],
-	["37, 99, 235", "79, 70, 229", "96, 165, 250"],
-	["225, 29, 72", "192, 38, 211", "251, 113, 133"],
-	["13, 148, 136", "5, 150, 105", "45, 212, 191"],
+const FALLBACK_PALETTES: ReadonlyArray<CoverPalette> = [
+	["217, 119, 6", "190, 24, 93", "251, 146, 60", "146, 64, 14"],
+	["37, 99, 235", "79, 70, 229", "96, 165, 250", "30, 58, 138"],
+	["225, 29, 72", "192, 38, 211", "251, 113, 133", "112, 26, 117"],
+	["13, 148, 136", "5, 150, 105", "45, 212, 191", "17, 94, 89"],
 ];
 
-function getCoverPalette(trackId: string): readonly [string, string, string] {
+const extractedPaletteCache = new Map<string, CoverPalette>();
+
+function getCoverPalette(trackId: string): CoverPalette {
+	if (extractedPaletteCache.has(trackId)) {
+		return extractedPaletteCache.get(trackId) ?? FALLBACK_PALETTES[0];
+	}
 	if (trackId in COVER_PALETTES) return COVER_PALETTES[trackId];
 	let hash = 0;
 	for (let i = 0; i < trackId.length; i++) {
@@ -158,6 +166,52 @@ function getCoverPalette(trackId: string): readonly [string, string, string] {
 	}
 	return FALLBACK_PALETTES[hash % FALLBACK_PALETTES.length];
 }
+
+function sampleRegionRgb(
+	data: Uint8ClampedArray,
+	width: number,
+	x0: number,
+	y0: number,
+	x1: number,
+	y1: number,
+	boost = 1.25,
+): string {
+	let rSum = 0;
+	let gSum = 0;
+	let bSum = 0;
+	let count = 0;
+	for (let y = y0; y < y1; y++) {
+		for (let x = x0; x < x1; x++) {
+			const idx = (y * width + x) * 4;
+			const r = data[idx];
+			const g = data[idx + 1];
+			const b = data[idx + 2];
+			const max = Math.max(r, g, b);
+			const min = Math.min(r, g, b);
+			if (max < 24 || min > 238) continue;
+			rSum += r;
+			gSum += g;
+			bSum += b;
+			count++;
+		}
+	}
+	if (count === 0) return "96, 165, 250";
+	const rAvg = rSum / count;
+	const gAvg = gSum / count;
+	const bAvg = bSum / count;
+	const mid = (rAvg + gAvg + bAvg) / 3;
+	const clamp = (v: number) => Math.max(24, Math.min(242, Math.round(v)));
+	const rOut = clamp(mid + (rAvg - mid) * boost);
+	const gOut = clamp(mid + (gAvg - mid) * boost);
+	const bOut = clamp(mid + (bAvg - mid) * boost);
+	return `${rOut}, ${gOut}, ${bOut}`;
+}
+
+const TRACK_SLIDE_LEFT_VARIANTS = {
+	initial: { x: 26, opacity: 0 },
+	animate: { x: 0, opacity: 1 },
+	exit: { x: -26, opacity: 0 },
+};
 
 function formatTime(seconds: number): string {
 	if (Number.isNaN(seconds) || seconds < 0) return "0:00";
@@ -222,6 +276,7 @@ declare global {
 	interface Window {
 		onYouTubeIframeAPIReady?: () => void;
 		YT?: {
+			ready?: (cb: () => void) => void;
 			Player: new (
 				elementOrId: string | HTMLElement,
 				options: YTPlayerOptions,
@@ -248,6 +303,9 @@ export default function HeroMusicPlayer() {
 	const [expanded, setExpanded] = useState(false);
 	const [showPlaylist, setShowPlaylist] = useState(false);
 	const [failedThumbId, setFailedThumbId] = useState<string | null>(null);
+	const [coverPalette, setCoverPalette] = useState<CoverPalette>(() =>
+		getCoverPalette(PLAYLIST[0].id),
+	);
 	const [menuOpen, setMenuOpen] = useState(false);
 
 	const islandRef = useRef<HTMLDivElement>(null);
@@ -296,17 +354,43 @@ export default function HeroMusicPlayer() {
 		void apiAttempt;
 		if (typeof window === "undefined") return;
 		let isMounted = true;
+		let settled = false;
 		setApiFailed(false);
-		if (window.YT?.Player) {
+
+		let timeoutId: ReturnType<typeof setTimeout> | undefined;
+		let pollId: ReturnType<typeof setInterval> | undefined;
+
+		const clearTimers = () => {
+			if (timeoutId !== undefined) {
+				clearTimeout(timeoutId);
+				timeoutId = undefined;
+			}
+			if (pollId !== undefined) {
+				clearInterval(pollId);
+				pollId = undefined;
+			}
+		};
+
+		const markReady = () => {
+			if (settled || !isMounted) return;
+			settled = true;
+			clearTimers();
+			setApiFailed(false);
 			setIsApiReady(true);
+		};
+
+		if (window.YT?.Player) {
+			markReady();
 			return;
 		}
+
 		const prevOnReady = window.onYouTubeIframeAPIReady;
 		const handleApiReady = () => {
 			if (prevOnReady) prevOnReady();
-			if (isMounted) setIsApiReady(true);
+			markReady();
 		};
 		window.onYouTubeIframeAPIReady = handleApiReady;
+		window.YT?.ready?.(markReady);
 
 		let tag = document.getElementById(
 			"youtube-iframe-api-script",
@@ -315,22 +399,32 @@ export default function HeroMusicPlayer() {
 			tag = document.createElement("script");
 			tag.id = "youtube-iframe-api-script";
 			tag.src = "https://www.youtube.com/iframe_api";
-			document
-				.getElementsByTagName("script")[0]
-				?.parentNode?.insertBefore(
-					tag,
-					document.getElementsByTagName("script")[0],
-				);
+			tag.async = true;
+			document.head.appendChild(tag);
 		}
+
 		const fail = () => {
-			if (isMounted) setApiFailed(true);
+			if (settled || !isMounted || window.YT?.Player) {
+				if (window.YT?.Player) markReady();
+				return;
+			}
+			settled = true;
+			clearTimers();
+			setApiFailed(true);
 		};
+
 		tag.addEventListener("error", fail);
-		const timeout = setTimeout(fail, 12000);
+		pollId = setInterval(() => {
+			if (window.YT?.Player) {
+				markReady();
+			}
+		}, 250);
+		timeoutId = setTimeout(fail, 15000);
 
 		return () => {
 			isMounted = false;
-			clearTimeout(timeout);
+			settled = true;
+			clearTimers();
 			tag?.removeEventListener("error", fail);
 			if (window.onYouTubeIframeAPIReady === handleApiReady) {
 				window.onYouTubeIframeAPIReady = prevOnReady;
@@ -340,6 +434,7 @@ export default function HeroMusicPlayer() {
 
 	const retryAudio = () => {
 		setIsApiReady(false);
+		setApiFailed(false);
 		setPlayerError(false);
 		document.getElementById("youtube-iframe-api-script")?.remove();
 		setApiAttempt((value) => value + 1);
@@ -358,8 +453,8 @@ export default function HeroMusicPlayer() {
 		host.replaceChildren(mountEl);
 
 		const player = new window.YT.Player(mountEl, {
-			height: "1",
-			width: "1",
+			height: "200",
+			width: "200",
 			videoId: initialTrackIdRef.current,
 			playerVars: {
 				autoplay: 0,
@@ -381,14 +476,22 @@ export default function HeroMusicPlayer() {
 					}
 					ready = true;
 					playerRef.current = e.target;
+					setPlayerError(false);
 					try {
 						e.target.setVolume(volumeRef.current);
 						if (isMutedRef.current) e.target.mute();
+						const activeTrack =
+							tracksRef.current[currentIndexRef.current] ??
+							tracksRef.current[0];
+						if (activeTrack && activeTrack.id !== initialTrackIdRef.current) {
+							e.target.cueVideoById(activeTrack.id);
+						}
 					} catch {}
 				},
 				onStateChange: (e) => {
 					if (!isMounted) return;
 					if (e.data === 1) {
+						setPlayerError(false);
 						setIsPlaying(true);
 						setIsBuffering(false);
 					} else if (e.data === 2) {
@@ -403,6 +506,7 @@ export default function HeroMusicPlayer() {
 				onError: () => {
 					if (!isMounted) return;
 					setIsBuffering(false);
+					setIsPlaying(false);
 					setPlayerError(true);
 				},
 			},
@@ -566,6 +670,10 @@ export default function HeroMusicPlayer() {
 			if (isPlaying) {
 				playerRef.current.pauseVideo();
 				setIsPlaying(false);
+			} else if (playerError) {
+				setPlayerError(false);
+				playerRef.current.loadVideoById(currentTrack.id);
+				setIsPlaying(true);
 			} else {
 				playerRef.current.playVideo();
 				setIsPlaying(true);
@@ -668,14 +776,55 @@ export default function HeroMusicPlayer() {
 	const clampedProgress = Math.min(100, Math.max(0, progressPercent));
 	const thumbnailUrl = `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
 	const showCoverImg = isPlaying && failedThumbId !== currentTrack.id;
-	const palette = getCoverPalette(currentTrack.id);
-	const unavailable =
-		!isApiReady || apiFailed || playerError || tracks.length === 0;
+	const palette = coverPalette;
+	const apiUnavailable = !isApiReady || apiFailed || tracks.length === 0;
 	const audioFailed = apiFailed || playerError;
+
+	useEffect(() => {
+		const fallback = getCoverPalette(currentTrack.id);
+		setCoverPalette(fallback);
+		if (typeof window === "undefined" || failedThumbId === currentTrack.id) {
+			return;
+		}
+		if (extractedPaletteCache.has(currentTrack.id)) {
+			setCoverPalette(extractedPaletteCache.get(currentTrack.id) ?? fallback);
+			return;
+		}
+
+		let cancelled = false;
+		const img = new Image();
+		img.crossOrigin = "anonymous";
+		img.onload = () => {
+			if (cancelled) return;
+			try {
+				const canvas = document.createElement("canvas");
+				canvas.width = 16;
+				canvas.height = 16;
+				const ctx = canvas.getContext("2d", { willReadFrequently: true });
+				if (!ctx) return;
+				ctx.drawImage(img, 0, 0, 16, 16);
+				const { data } = ctx.getImageData(0, 0, 16, 16);
+				const nextPalette: CoverPalette = [
+					sampleRegionRgb(data, 16, 0, 0, 8, 8, 1.35),
+					sampleRegionRgb(data, 16, 8, 0, 16, 8, 1.35),
+					sampleRegionRgb(data, 16, 8, 8, 16, 16, 1.4),
+					sampleRegionRgb(data, 16, 0, 8, 8, 16, 1.3),
+				];
+				extractedPaletteCache.set(currentTrack.id, nextPalette);
+				setCoverPalette(nextPalette);
+			} catch {
+				// Canvas tainted or CORS blocked: keep curated fallback palette
+			}
+		};
+		img.src = `https://i.ytimg.com/vi/${currentTrack.id}/mqdefault.jpg`;
+		return () => {
+			cancelled = true;
+		};
+	}, [currentTrack.id, failedThumbId]);
 
 	handleNextRef.current = handleNext;
 	handlePrevRef.current = handlePrev;
-	unavailableRef.current = unavailable;
+	unavailableRef.current = apiUnavailable;
 
 	useEffect(() => {
 		const onShortcutKeyDown = (event: KeyboardEvent) => {
@@ -761,6 +910,10 @@ export default function HeroMusicPlayer() {
 							"--island-c1": palette[0],
 							"--island-c2": palette[1],
 							"--island-glow": palette[2],
+							"--island-stop-1": `rgba(${palette[0]}, 0.46)`,
+							"--island-stop-2": `rgba(${palette[1]}, 0.42)`,
+							"--island-stop-3": `rgba(${palette[2]}, 0.36)`,
+							"--island-stop-4": `rgba(${palette[3]}, 0.38)`,
 							"--progress": `${clampedProgress}%`,
 							borderRadius: expanded ? 28 : 999,
 						} as React.CSSProperties
@@ -808,13 +961,28 @@ export default function HeroMusicPlayer() {
 								>
 									{renderAvatar(false)}
 									<span className="island-title">
-										{audioFailed
-											? "Audio tidak tersedia"
-											: tracks.length === 0
-												? "Tidak ada lagu"
-												: !isApiReady
-													? "Memuat audio..."
-													: renderTextWithJa(currentTrack.title)}
+										{apiFailed ? (
+											"Audio tidak tersedia"
+										) : tracks.length === 0 ? (
+											"Tidak ada lagu"
+										) : !isApiReady ? (
+											"Memuat audio..."
+										) : (
+											<TextLoop
+												activeIndex={currentIndex}
+												trigger={false}
+												mode="popLayout"
+												variants={TRACK_SLIDE_LEFT_VARIANTS}
+												transition={{ duration: reduce ? 0 : 0.32, ease: EASE }}
+												className="block w-full overflow-hidden"
+											>
+												{tracks.map((track) => (
+													<span key={track.id} className="block truncate">
+														{renderTextWithJa(track.title)}
+													</span>
+												))}
+											</TextLoop>
+										)}
 									</span>
 									{isPlaying && (
 										<span className="island-bars" aria-hidden="true">
@@ -832,7 +1000,7 @@ export default function HeroMusicPlayer() {
 										aria-label="Lagu sebelumnya"
 										title="Lagu sebelumnya (Shift + ←)"
 										onClick={handlePrev}
-										disabled={unavailable}
+										disabled={apiUnavailable}
 									>
 										<SkipBack size={13} fill="currentColor" />
 									</button>
@@ -841,7 +1009,7 @@ export default function HeroMusicPlayer() {
 										className="island-play"
 										aria-label={isPlaying ? "Jeda musik" : "Putar musik"}
 										onClick={togglePlay}
-										disabled={unavailable}
+										disabled={apiUnavailable}
 									>
 										{isPlaying ? (
 											<Pause size={15} fill="currentColor" />
@@ -855,7 +1023,7 @@ export default function HeroMusicPlayer() {
 										aria-label="Lagu berikutnya"
 										title="Lagu berikutnya (Shift + →)"
 										onClick={handleNext}
-										disabled={unavailable}
+										disabled={apiUnavailable}
 									>
 										<SkipForward size={13} fill="currentColor" />
 									</button>
@@ -880,14 +1048,21 @@ export default function HeroMusicPlayer() {
 								}
 								transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
 							>
-								{failedThumbId !== currentTrack.id && (
-									<img
-										className="island-backdrop-img"
-										src={thumbnailUrl}
-										alt=""
-										onError={() => setFailedThumbId(currentTrack.id)}
-									/>
-								)}
+								<AnimatePresence mode="sync" initial={false}>
+									{failedThumbId !== currentTrack.id && (
+										<motion.img
+											key={currentTrack.id}
+											className="island-backdrop-img"
+											src={thumbnailUrl}
+											alt=""
+											initial={reduce ? false : { opacity: 0 }}
+											animate={{ opacity: 1 }}
+											exit={reduce ? undefined : { opacity: 0 }}
+											transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
+											onError={() => setFailedThumbId(currentTrack.id)}
+										/>
+									)}
+								</AnimatePresence>
 								<div className="island-backdrop-scrim" aria-hidden="true" />
 
 								<div className="island-preview-inner">
@@ -898,13 +1073,15 @@ export default function HeroMusicPlayer() {
 												{String(tracks.length).padStart(2, "0")}
 											</span>
 											<span className="island-source-state">
-												{audioFailed
+												{apiFailed
 													? "Audio tidak tersedia"
-													: !isApiReady
-														? "Memuat..."
-														: isPlaying
-															? "Sedang diputar"
-															: "Dijeda"}
+													: playerError
+														? "Gagal memutar lagu"
+														: !isApiReady
+															? "Memuat..."
+															: isPlaying
+																? "Sedang diputar"
+																: "Dijeda"}
 											</span>
 										</div>
 
@@ -949,10 +1126,42 @@ export default function HeroMusicPlayer() {
 										{renderAvatar(true)}
 										<div className="island-track-meta">
 											<div className="island-track-name">
-												{renderTextWithJa(currentTrack.title)}
+												<TextLoop
+													activeIndex={currentIndex}
+													trigger={false}
+													mode="popLayout"
+													variants={TRACK_SLIDE_LEFT_VARIANTS}
+													transition={{
+														duration: reduce ? 0 : 0.34,
+														ease: EASE,
+													}}
+													className="block w-full overflow-hidden"
+												>
+													{tracks.map((track) => (
+														<span key={track.id} className="block truncate">
+															{renderTextWithJa(track.title)}
+														</span>
+													))}
+												</TextLoop>
 											</div>
 											<div className="island-track-author">
-												{renderTextWithJa(currentTrack.artist)}
+												<TextLoop
+													activeIndex={currentIndex}
+													trigger={false}
+													mode="popLayout"
+													variants={TRACK_SLIDE_LEFT_VARIANTS}
+													transition={{
+														duration: reduce ? 0 : 0.38,
+														ease: EASE,
+													}}
+													className="block w-full overflow-hidden"
+												>
+													{tracks.map((track) => (
+														<span key={track.id} className="block truncate">
+															{renderTextWithJa(track.artist)}
+														</span>
+													))}
+												</TextLoop>
 											</div>
 										</div>
 										<a
@@ -976,7 +1185,7 @@ export default function HeroMusicPlayer() {
 											value={currentTime}
 											aria-label="Posisi pemutaran musik"
 											aria-valuetext={`${formatTime(currentTime)} dari ${formatTime(duration)}`}
-											disabled={unavailable}
+											disabled={apiUnavailable}
 											onPointerDown={startSeek}
 											onMouseDown={startSeek}
 											onTouchStart={startSeek}
@@ -1013,14 +1222,17 @@ export default function HeroMusicPlayer() {
 															<stop
 																offset="0%"
 																stopColor={`rgb(${palette[0]})`}
+																style={{ transition: "stop-color 800ms ease" }}
 															/>
 															<stop
 																offset="55%"
 																stopColor={`rgb(${palette[2]})`}
+																style={{ transition: "stop-color 800ms ease" }}
 															/>
 															<stop
 																offset="100%"
 																stopColor={`rgb(${palette[1]})`}
+																style={{ transition: "stop-color 800ms ease" }}
 															/>
 														</linearGradient>
 													</defs>
@@ -1048,7 +1260,7 @@ export default function HeroMusicPlayer() {
 												isShuffle ? "Matikan acak lagu" : "Nyalakan acak lagu"
 											}
 											aria-pressed={isShuffle}
-											disabled={unavailable}
+											disabled={apiUnavailable}
 											onClick={() => setIsShuffle(!isShuffle)}
 										>
 											<Shuffle size={16} />
@@ -1057,7 +1269,7 @@ export default function HeroMusicPlayer() {
 											type="button"
 											aria-label="Lagu sebelumnya"
 											title="Lagu sebelumnya (Shift + ←)"
-											disabled={unavailable}
+											disabled={apiUnavailable}
 											onClick={handlePrev}
 										>
 											<SkipBack size={18} fill="currentColor" />
@@ -1067,7 +1279,7 @@ export default function HeroMusicPlayer() {
 											className="island-control-main"
 											aria-label={isPlaying ? "Jeda musik" : "Putar musik"}
 											onClick={togglePlay}
-											disabled={unavailable}
+											disabled={apiUnavailable}
 										>
 											{isPlaying ? (
 												<Pause size={19} fill="currentColor" />
@@ -1079,7 +1291,7 @@ export default function HeroMusicPlayer() {
 											type="button"
 											aria-label="Lagu berikutnya"
 											title="Lagu berikutnya (Shift + →)"
-											disabled={unavailable}
+											disabled={apiUnavailable}
 											onClick={handleNext}
 										>
 											<SkipForward size={18} fill="currentColor" />
@@ -1090,7 +1302,7 @@ export default function HeroMusicPlayer() {
 												isLoop ? "Matikan ulang lagu" : "Ulangi lagu ini"
 											}
 											aria-pressed={isLoop}
-											disabled={unavailable}
+											disabled={apiUnavailable}
 											onClick={() => setIsLoop(!isLoop)}
 										>
 											<Repeat size={16} />
@@ -1121,7 +1333,7 @@ export default function HeroMusicPlayer() {
 														aria-label={
 															isMuted ? "Nyalakan suara" : "Bisukan suara"
 														}
-														disabled={unavailable}
+														disabled={apiUnavailable}
 														onClick={toggleMute}
 													>
 														{isMuted || volume === 0 ? (
@@ -1138,7 +1350,7 @@ export default function HeroMusicPlayer() {
 														onChange={handleVolumeChange}
 														aria-label="Volume audio"
 														aria-valuetext={`${isMuted ? 0 : volume}%`}
-														disabled={unavailable}
+														disabled={apiUnavailable}
 													/>
 													<span className="mono">{isMuted ? 0 : volume}%</span>
 												</div>
@@ -1150,7 +1362,7 @@ export default function HeroMusicPlayer() {
 													onSelectTrack={handleSelectTrack}
 													playlistScrollRef={playlistScrollRef}
 													scrollPlaylist={scrollPlaylist}
-													disabled={unavailable}
+													disabled={apiUnavailable}
 												/>
 											</motion.div>
 										)}

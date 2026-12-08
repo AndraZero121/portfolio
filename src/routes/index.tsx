@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import Footer from "#/components/Footer";
 import About from "#/components/sections/About";
 import Contact from "#/components/sections/Contact";
 import Experience from "#/components/sections/Experience";
@@ -19,6 +20,7 @@ function Home() {
 			<TechStackSection />
 			{/*<Gallery />*/}
 			<Contact />
+			<Footer />
 		</div>
 	);
 }

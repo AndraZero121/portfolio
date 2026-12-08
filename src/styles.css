@@ -1151,20 +1151,6 @@ input,
   color: var(--mute);
 }
 
-.ft {
-  margin-top: clamp(4rem, 9vw, 7rem);
-  padding-top: 1.4rem;
-  border-top: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  flex-wrap: wrap;
-  font: 500 0.7rem/1.7 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
-
 .mock {
   display: flex;
   align-items: center;
@@ -1440,10 +1426,11 @@ input,
   right: 0;
   height: calc(100% + 20px);
   z-index: 1;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+  background: color-mix(in oklab, var(--paper) 8%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 56%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 56%, transparent 100%);
 }
 
 .nav-backdrop-grad {
@@ -1452,8 +1439,8 @@ input,
   z-index: 2;
   background: linear-gradient(
     to bottom,
-    color-mix(in oklab, var(--paper) 88%, transparent) 0%,
-    color-mix(in oklab, var(--paper) 42%, transparent) 62%,
+    color-mix(in oklab, var(--paper) 90%, transparent) 0%,
+    color-mix(in oklab, var(--paper) 46%, transparent) 64%,
     transparent 100%
   );
 }
@@ -1473,31 +1460,67 @@ input,
   display: none;
 }
 
+@property --island-stop-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(217, 119, 6, 0.46);
+}
+
+@property --island-stop-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(190, 24, 93, 0.42);
+}
+
+@property --island-stop-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(251, 146, 60, 0.36);
+}
+
+@property --island-stop-4 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(146, 64, 14, 0.38);
+}
+
 .island {
   --island-c1: 217, 119, 6;
   --island-c2: 190, 24, 93;
   --island-glow: 251, 146, 60;
+  --island-stop-1: rgba(217, 119, 6, 0.46);
+  --island-stop-2: rgba(190, 24, 93, 0.42);
+  --island-stop-3: rgba(251, 146, 60, 0.36);
+  --island-stop-4: rgba(146, 64, 14, 0.38);
   --progress: 0%;
   position: relative;
   pointer-events: auto;
   width: min(21rem, calc(100vw - 1.5rem));
   color: #ffffff;
   background:
+    radial-gradient(120% 140% at 6% 10%, var(--island-stop-1) 0%, transparent 62%),
+    radial-gradient(115% 135% at 94% 12%, var(--island-stop-2) 0%, transparent 64%),
+    radial-gradient(115% 135% at 90% 92%, var(--island-stop-3) 0%, transparent 66%),
+    radial-gradient(120% 135% at 10% 90%, var(--island-stop-4) 0%, transparent 66%),
     linear-gradient(
-      125deg,
-      rgba(var(--island-c1), 0.38) 0%,
-      rgba(12, 14, 20, 0.78) 52%,
-      rgba(var(--island-c2), 0.36) 100%
-    ),
-    rgba(10, 12, 18, 0.72);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+      135deg,
+      rgba(12, 14, 20, 0.72) 0%,
+      rgba(8, 10, 16, 0.84) 100%
+    );
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
     0 12px 32px -12px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
   overflow: hidden;
   will-change: transform;
+  transition:
+    --island-stop-1 900ms var(--ease-urakata),
+    --island-stop-2 900ms var(--ease-urakata),
+    --island-stop-3 900ms var(--ease-urakata),
+    --island-stop-4 900ms var(--ease-urakata),
+    border-color 700ms var(--ease-urakata);
 }
 
 .island[data-expanded="true"] {
@@ -1506,11 +1529,11 @@ input,
 
 .island-audio {
   position: fixed;
-  bottom: 0;
-  right: 0;
-  width: 2px;
-  height: 2px;
-  opacity: 0.01;
+  left: -9999px;
+  top: -9999px;
+  width: 200px;
+  height: 200px;
+  opacity: 0.001;
   pointer-events: none;
   overflow: hidden;
 }

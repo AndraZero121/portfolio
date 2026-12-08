@@ -1,7 +1,8 @@
 import { useLenis } from "lenis/react";
 import { ArrowUpRight, Moon, Sun } from "lucide-react";
-import { AnimatePresence, motion, useAnimate } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { TextShimmer } from "#/components/ui/text-shimmer";
 import { getLocale, setLocale } from "#/paraglide/runtime";
 
 // Flag SVGs
@@ -127,6 +128,7 @@ const YoutubeIcon = ({ className }: { className?: string }) => (
 
 export default function Navbar() {
 	const [isOpen, setIsOpen] = useState(false);
+	const [isBrandHovered, setIsBrandHovered] = useState(false);
 	const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 	const [isDark, setIsDark] = useState(false);
 	const [selectedLocale, setSelectedLocale] = useState(() => {
@@ -136,29 +138,8 @@ export default function Navbar() {
 			return "en";
 		}
 	});
-	const [brandScope, animateBrand] = useAnimate();
 	const menuButtonRef = useRef<HTMLButtonElement>(null);
 	const lenis = useLenis();
-
-	const handleBrandHover = () => {
-		if (
-			typeof window !== "undefined" &&
-			window.matchMedia("(prefers-reduced-motion: reduce)").matches
-		) {
-			return;
-		}
-		animateBrand(
-			".brand-shimmer",
-			{
-				x: ["-130%", "320%"],
-				opacity: [0, 1, 1, 0],
-			},
-			{
-				duration: 1.15,
-				ease: [0.22, 1, 0.36, 1],
-			},
-		);
-	};
 
 	useEffect(() => {
 		let savedTheme: string | null = null;
@@ -303,7 +284,6 @@ export default function Navbar() {
 
 	const activeWatermark =
 		hoveredIndex !== null ? menuItems[hoveredIndex].watermark : "案";
-	const isBrandWhite = isOpen || isDark;
 
 	return (
 		<>
@@ -327,57 +307,43 @@ export default function Navbar() {
 					<button
 						type="button"
 						onClick={() => handleLinkClick("#home")}
-						onMouseEnter={handleBrandHover}
+						onMouseEnter={() => setIsBrandHovered(true)}
+						onMouseLeave={() => setIsBrandHovered(false)}
+						onFocus={() => setIsBrandHovered(true)}
+						onBlur={() => setIsBrandHovered(false)}
 						aria-label="ANDRA - Kembali ke beranda"
-						className="group/brand pointer-events-auto flex items-center gap-3 select-none cursor-pointer bg-transparent border-0 p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
+						className="group/brand pointer-events-auto flex items-center gap-3 select-none cursor-pointer bg-transparent border-0 p-0 min-h-[44px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
 					>
 						<img
 							src="/logoandranew.png"
 							alt="Logo Andra"
 							width={36}
 							height={36}
-							className="w-8 h-8 sm:w-9 sm:h-9 object-contain transition-transform duration-300 group-hover/brand:scale-105"
+							className="w-8 h-8 sm:w-9 sm:h-9 object-contain transition-all duration-300 group-hover/brand:scale-105 group-hover/brand:brightness-115"
 						/>
 
-						<div
-							ref={brandScope}
-							className="relative overflow-hidden flex items-baseline gap-2 py-0.5 px-1.5 rounded"
+						<TextShimmer
+							as="span"
+							active={isBrandHovered}
+							duration={1.15}
+							spread={2.6}
+							textLength={14}
+							className={`py-0.5 px-1 flex items-baseline select-none ${
+								isOpen
+									? "[--rest-color:#ffffff] [--base-color:#d4d4d8] [--base-gradient-color:#ffffff]"
+									: "[--rest-color:#0c0c0c] dark:[--rest-color:#ffffff] [--base-color:#0c0c0c] dark:[--base-color:#d4d4d8] [--base-gradient-color:#ffffff]"
+							}`}
 						>
-							<span
-								className={`font-bold tracking-tight text-base sm:text-lg select-none transition-colors duration-300 ${
-									isOpen ? "text-white" : "text-ink"
-								}`}
-							>
+							<span className="font-bold tracking-tight text-base sm:text-lg">
 								ANDRA
 							</span>
 							<span
 								lang="ja"
-								className={`text-xs sm:text-sm font-normal font-sans tracking-wide select-none transition-colors duration-300 ${
-									isOpen
-										? "text-zinc-400 group-hover/brand:text-zinc-200"
-										: "text-mute group-hover/brand:text-ink"
-								}`}
+								className="ml-2 text-xs sm:text-sm font-normal font-sans tracking-wide"
 							>
 								/ アンドラ
 							</span>
-
-							<div
-								className={`brand-shimmer absolute inset-y-0 w-28 pointer-events-none -skew-x-12 opacity-0 ${
-									isBrandWhite
-										? "bg-gradient-to-r from-transparent via-white/10 via-35% via-white/45 via-50% via-white/10 via-65% to-transparent"
-										: "bg-gradient-to-r from-transparent via-black/5 via-35% via-white/60 via-50% via-black/5 via-65% to-transparent"
-								}`}
-								style={{ willChange: "transform, opacity" }}
-							>
-								<div
-									className={`absolute inset-y-0 left-1/2 w-[1.5px] -translate-x-1/2 ${
-										isBrandWhite
-											? "bg-white/95 shadow-[0_0_10px_rgba(255,255,255,0.95)]"
-											: "bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]"
-									}`}
-								/>
-							</div>
-						</div>
+						</TextShimmer>
 					</button>
 				</div>
 			</header>

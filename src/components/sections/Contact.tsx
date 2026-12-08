@@ -3,14 +3,17 @@ import Reveal from "#/components/motion/Reveal";
 import SectionHeader from "#/components/sections/SectionHeader";
 import { copyFor, type Locale } from "#/content/copy.ts";
 import { getLocale } from "#/paraglide/runtime";
-import Footer from "../Footer"
 
 const EMAIL = "diandraanursasyabandira@proton.me";
 
 const SOCIALS = [
 	["GitHub", "github.com/AndraZero121", "https://github.com/AndraZero121"],
 	["Instagram", "@notonlyandra", "https://instagram.com/notonlyandra"],
-	["Facebook", "Shiroyasha Kuroko", "https://facebook.com/profile.php?id=61596337176226"],
+	[
+		"Facebook",
+		"Shiroyasha Kuroko",
+		"https://facebook.com/profile.php?id=61596337176226",
+	],
 	["X", "Nova Hoshizora", "https://x.com/novarsitydigiind"],
 	["YouTube", "@AndraZero121", "https://youtube.com/@AndraZero121"],
 ] as const;
@@ -78,7 +81,6 @@ export default function Contact() {
 						</a>
 					))}
 				</Reveal>
-				<Footer />
 			</div>
 		</section>
 	);

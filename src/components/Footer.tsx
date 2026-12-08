@@ -1,6 +1,5 @@
 import { useLenis } from "lenis/react";
-import { ArrowUp, ExternalLink, MapPin } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ArrowUp, ArrowUpRight, Building2, MapPin } from "lucide-react";
 import {
 	siBun,
 	siReact,
@@ -9,6 +8,8 @@ import {
 	siTypescript,
 	siVite,
 } from "simple-icons";
+import type { Locale } from "#/content/copy.ts";
+import { getLocale } from "#/paraglide/runtime";
 
 const GithubIcon = ({ className }: { className?: string }) => (
 	<svg
@@ -30,28 +31,75 @@ const TECH_STACK = [
 	{ name: "Tailwind CSS", icon: siTailwindcss },
 	{ name: "Bun", icon: siBun },
 	{ name: "Vite", icon: siVite },
-];
+] as const;
 
-const NAV_LINKS = [
-	{ label: "Home", href: "#home", index: "01" },
-	{ label: "About Me", href: "#about", index: "02" },
-	{ label: "Works", href: "#works", index: "03" },
-	{ label: "Tech Stack", href: "#skills", index: "04" },
-	{ label: "Experience", href: "#experience", index: "05" },
-];
+const FOOTER_COPY: Record<
+	Locale,
+	{
+		role: string;
+		navTitle: string;
+		connTitle: string;
+		sysTitle: string;
+		backTop: string;
+		backTopTitle: string;
+		rights: string;
+		nav: readonly { label: string; href: string; index: string }[];
+	}
+> = {
+	id: {
+		role: "(AndraZero121), Backend Developer dan DevOps di Novarsity Digital Indonesia. Menulis API, CLI, dan layanan web dari Semarang.",
+		navTitle: "Navigasi",
+		connTitle: "Koneksi",
+		sysTitle: "Sistem",
+		backTop: "KEMBALI KE ATAS",
+		backTopTitle: "Kembali ke bagian atas halaman",
+		rights: "All rights reserved.",
+		nav: [
+			{ label: "Home", href: "#home", index: "01" },
+			{ label: "About Me", href: "#about", index: "02" },
+			{ label: "Journey", href: "#experience", index: "03" },
+			{ label: "Works", href: "#works", index: "04" },
+			{ label: "Tech Stack", href: "#stack", index: "05" },
+		],
+	},
+	en: {
+		role: "(AndraZero121), Backend Developer and DevOps Engineer at Novarsity Digital Indonesia. Crafting APIs, CLIs, and resilient web services from Semarang.",
+		navTitle: "Navigation",
+		connTitle: "Connections",
+		sysTitle: "Stack",
+		backTop: "BACK TO TOP",
+		backTopTitle: "Scroll back to top of page",
+		rights: "All rights reserved.",
+		nav: [
+			{ label: "Home", href: "#home", index: "01" },
+			{ label: "About Me", href: "#about", index: "02" },
+			{ label: "Journey", href: "#experience", index: "03" },
+			{ label: "Works", href: "#works", index: "04" },
+			{ label: "Tech Stack", href: "#stack", index: "05" },
+		],
+	},
+	ja: {
+		role: "(AndraZero121)、Novarsity Digital Indonesiaのバックエンド開発者・DevOpsエンジニア。スマランを拠点にAPIやCLI、堅牢なWeb基盤を開発しています。",
+		navTitle: "ナビゲーション",
+		connTitle: "リンク",
+		sysTitle: "構成",
+		backTop: "トップへ戻る",
+		backTopTitle: "ページの先頭へ戻る",
+		rights: "All rights reserved.",
+		nav: [
+			{ label: "ホーム", href: "#home", index: "01" },
+			{ label: "概要", href: "#about", index: "02" },
+			{ label: "経歴", href: "#experience", index: "03" },
+			{ label: "実績", href: "#works", index: "04" },
+			{ label: "技術スタック", href: "#stack", index: "05" },
+		],
+	},
+};
 
 export default function Footer() {
 	const lenis = useLenis();
-	const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-	useEffect(() => {
-		return () => {
-			if (timerRef.current !== null) {
-				clearTimeout(timerRef.current);
-				timerRef.current = null;
-			}
-		};
-	}, []);
+	const locale = getLocale() as Locale;
+	const copy = FOOTER_COPY[locale] ?? FOOTER_COPY.en;
 
 	const handleScrollToTop = () => {
 		if (lenis) {
@@ -80,13 +128,12 @@ export default function Footer() {
 	return (
 		<footer
 			id="footer"
-			className="relative w-full border-t border-hairline bg-paper text-ink transition-colors duration-500 overflow-hidden"
+			className="relative w-full border-t border-line bg-paper text-ink transition-colors duration-500"
 		>
-			<div className="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 lg:px-12 pt-14 sm:pt-16 pb-10">
-				{/* 1. Main Footer Grid */}
-				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-12 sm:pb-16 border-b border-hairline">
-					{/* Identity */}
-					<div className="lg:col-span-5 flex flex-col justify-between space-y-5">
+			<div className="wrap pt-12 sm:pt-16 pb-24 md:pb-16">
+				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-10 sm:pb-12 border-b border-line">
+					{/* Column 1: Identity */}
+					<div className="lg:col-span-5 flex flex-col justify-between gap-6">
 						<div>
 							<div className="flex items-center gap-3">
 								<img
@@ -94,57 +141,55 @@ export default function Footer() {
 									alt="Logo Andra"
 									width={36}
 									height={36}
-									className="w-8 h-8 sm:w-9 sm:h-9 object-contain"
+									className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
 								/>
 								<div className="flex items-baseline gap-2">
-									<span className="font-display font-bold tracking-tight text-lg sm:text-xl text-ink">
+									<span className="font-sans font-bold tracking-tight text-lg sm:text-xl text-ink">
 										ANDRA
 									</span>
 									<span
 										lang="ja"
-										className="text-xs sm:text-sm font-normal font-sans tracking-wide text-hanko"
+										className="text-xs sm:text-sm font-normal font-jp tracking-wide text-hanko"
 									>
 										/ アンドラ
 									</span>
 								</div>
 							</div>
 
-							<p className="mt-3 text-xs sm:text-sm text-mute leading-[1.8] max-w-sm">
-								<strong className="font-medium text-ink">
+							<p className="mt-4 text-xs sm:text-sm text-mute leading-[1.75] max-w-md">
+								<strong className="font-semibold text-ink">
 									Diandra Anursa Syabandira
 								</strong>{" "}
-								(AndraZero121), Backend Developer dan DevOps di Novarsity
-								Digital Indonesia. Menulis API, CLI, dan layanan web dari
-								Semarang.
+								{copy.role}
 							</p>
 						</div>
 
-						<div className="pt-1 flex items-center gap-2.5 text-xs font-jetbrains text-mute">
-							<span className="inline-flex items-center justify-center w-6 h-6 rounded-sm border border-hairline bg-paper shrink-0">
-								<MapPin className="w-3.5 h-3.5 text-accent-blue" />
+						<div className="flex items-center gap-2.5 text-xs font-mono text-mute">
+							<span className="inline-flex items-center justify-center w-6 h-6 rounded-none border border-line bg-ghost shrink-0">
+								<MapPin className="w-3.5 h-3.5 text-hanko" aria-hidden="true" />
 							</span>
 							<span>Semarang, Jawa Tengah, Indonesia</span>
 						</div>
 					</div>
 
-					{/* Navigation */}
+					{/* Column 2: Navigation */}
 					<div className="lg:col-span-2 space-y-3">
-						<h3 className="font-jetbrains text-[11px] font-semibold uppercase tracking-[0.18em] text-ink">
-							Navigasi{" "}
-							<span lang="ja" className="text-hanko font-normal font-sans">
+						<h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
+							{copy.navTitle}{" "}
+							<span lang="ja" className="text-hanko font-normal font-jp">
 								/ 案内
 							</span>
 						</h3>
-						<ul className="space-y-2 text-xs sm:text-sm">
-							{NAV_LINKS.map((item) => (
+						<ul className="space-y-1 text-xs sm:text-sm">
+							{copy.nav.map((item) => (
 								<li key={item.href}>
 									<button
 										type="button"
 										onClick={() => handleNavClick(item.href)}
-										className="text-mute hover:text-accent-blue transition-colors duration-150 inline-flex items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
+										className="text-mute hover:text-ink transition-colors duration-150 inline-flex items-center gap-2 cursor-pointer bg-transparent border-0 p-0 min-h-[44px] sm:min-h-[30px] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
 									>
 										<span>{item.label}</span>
-										<span className="text-[10px] text-mute font-jetbrains">
+										<span className="text-[10px] text-mute font-mono">
 											/ {item.index}
 										</span>
 									</button>
@@ -153,25 +198,28 @@ export default function Footer() {
 						</ul>
 					</div>
 
-					{/* Connections */}
+					{/* Column 3: Connections */}
 					<div className="lg:col-span-3 space-y-3">
-						<h3 className="font-jetbrains text-[11px] font-semibold uppercase tracking-[0.18em] text-ink">
-							Koneksi{" "}
-							<span lang="ja" className="text-hanko font-normal font-sans">
+						<h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
+							{copy.connTitle}{" "}
+							<span lang="ja" className="text-hanko font-normal font-jp">
 								/ リンク
 							</span>
 						</h3>
-						<ul className="space-y-2.5 text-xs sm:text-sm">
+						<ul className="space-y-1 text-xs sm:text-sm">
 							<li>
 								<a
 									href="https://github.com/AndraZero121"
 									target="_blank"
 									rel="noopener noreferrer"
-									className="group/link text-mute hover:text-accent-blue transition-colors duration-150 inline-flex items-center gap-2 no-underline whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
+									className="group/link text-mute hover:text-ink transition-colors duration-150 inline-flex items-center gap-2 no-underline min-h-[44px] sm:min-h-[32px] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
 								>
-									<GithubIcon className="w-3.5 h-3.5 shrink-0" />
+									<GithubIcon className="w-3.5 h-3.5 shrink-0 text-ink" />
 									<span>GitHub (@AndraZero121)</span>
-									<ExternalLink className="w-2.5 h-2.5 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" />
+									<ArrowUpRight
+										className="w-3 h-3 text-hanko opacity-80 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform"
+										aria-hidden="true"
+									/>
 								</a>
 							</li>
 							<li>
@@ -179,28 +227,27 @@ export default function Footer() {
 									href="https://github.com/untrustnova"
 									target="_blank"
 									rel="noopener noreferrer"
-									className="group/link text-mute hover:text-accent-blue transition-colors duration-150 inline-flex items-center gap-2 no-underline whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
+									className="group/link text-mute hover:text-ink transition-colors duration-150 inline-flex items-center gap-2 no-underline min-h-[44px] sm:min-h-[32px] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
 								>
-									<img
-										src="https://avatars.githubusercontent.com/u/98293031?s=200&v=4"
-										alt="Novarsity Digital Indonesia"
-										width={14}
-										height={14}
-										loading="lazy"
-										className="w-3.5 h-3.5 rounded-full object-cover shrink-0"
+									<Building2
+										className="w-3.5 h-3.5 shrink-0 text-ink"
+										aria-hidden="true"
 									/>
 									<span>Novarsity Digital ID</span>
-									<ExternalLink className="w-2.5 h-2.5 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" />
+									<ArrowUpRight
+										className="w-3 h-3 text-hanko opacity-80 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform"
+										aria-hidden="true"
+									/>
 								</a>
 							</li>
 						</ul>
 					</div>
 
-					{/* Colophon */}
+					{/* Column 4: System / Stack */}
 					<div className="lg:col-span-2 space-y-3">
-						<h3 className="font-jetbrains text-[11px] font-semibold uppercase tracking-[0.18em] text-ink">
-							Sistem{" "}
-							<span lang="ja" className="text-hanko font-normal font-sans">
+						<h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
+							{copy.sysTitle}{" "}
+							<span lang="ja" className="text-hanko font-normal font-jp">
 								/ 構成
 							</span>
 						</h3>
@@ -208,7 +255,7 @@ export default function Footer() {
 							{TECH_STACK.map((tech) => (
 								<span
 									key={tech.name}
-									className="inline-flex items-center gap-1.5 font-jetbrains text-[11px] font-medium px-2.5 py-1 rounded-sm bg-paper text-ink border border-hairline"
+									className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium px-2.5 py-1 rounded-none bg-ghost text-ink border border-line"
 								>
 									<svg
 										aria-hidden="true"
@@ -224,29 +271,33 @@ export default function Footer() {
 					</div>
 				</div>
 
-				{/* 2. Sub-Footer */}
-				<div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-mute">
-					<div className="flex items-center gap-2 text-center sm:text-left">
-						<span>
-							&copy; {new Date().getFullYear()}{" "}
-							<strong className="font-medium text-ink">
-								Diandra Anursa Syabandira
-							</strong>
-							. All rights reserved.
-						</span>
-					</div>
+				{/* Sub-Footer */}
+				<div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-mute">
+					<p className="text-center sm:text-left m-0">
+						&copy; {new Date().getFullYear()}{" "}
+						<strong className="font-semibold text-ink">
+							Diandra Anursa Syabandira
+						</strong>
+						. {copy.rights}
+					</p>
 
 					<button
 						type="button"
 						onClick={handleScrollToTop}
-						className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-sm border border-hairline bg-paper hover:border-accent-blue text-mute hover:text-accent-blue transition-colors duration-200 cursor-pointer text-xs font-jetbrains whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
-						title="Kembali ke bagian atas halaman"
+						className="group inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-none border border-line bg-paper hover:bg-ink hover:text-paper hover:border-ink text-ink transition-colors duration-200 cursor-pointer text-[11px] font-mono tracking-[0.12em] uppercase whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
+						title={copy.backTopTitle}
 					>
-						<span>KEMBALI KE ATAS</span>
-						<span lang="ja" className="text-[10px] text-hanko font-sans">
+						<span>{copy.backTop}</span>
+						<span
+							lang="ja"
+							className="text-[10px] text-hanko group-hover:text-paper font-jp transition-colors duration-200"
+						>
 							/ 頂点
 						</span>
-						<ArrowUp className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
+						<ArrowUp
+							className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
+							aria-hidden="true"
+						/>
 					</button>
 				</div>
 			</div>
