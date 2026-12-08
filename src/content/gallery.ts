@@ -2,17 +2,26 @@ import type { Localized } from "./copy.ts";
 
 export type GalleryType = "doc" | "cert" | "proj";
 
+export interface GalleryImage {
+	src: string;
+	width: number;
+	height: number;
+}
+
 export interface GalleryItem {
 	type: GalleryType;
+	year: number;
 	title: Localized;
 	description: Localized;
 	link?: string;
+	image?: GalleryImage;
 	placeholder: true;
 }
 
 export const GALLERY: GalleryItem[] = [
 	{
 		type: "doc",
+		year: 2025,
 		title: {
 			id: "Kelas Industri Crocodic",
 			en: "Crocodic Industry Class",
@@ -28,6 +37,7 @@ export const GALLERY: GalleryItem[] = [
 	},
 	{
 		type: "cert",
+		year: 2024,
 		title: {
 			id: "Juara 3 LKS",
 			en: "3rd Place, LKS",
@@ -38,10 +48,16 @@ export const GALLERY: GalleryItem[] = [
 			en: "Certificate for 3rd place at LKS, held at SMKN 8 Semarang.",
 			ja: "SMKN 8 Semarangで開催されたLKS 3位の賞状。",
 		},
+		image: {
+			src: "/sertifikatlksjuara3.jpg",
+			width: 1243,
+			height: 559,
+		},
 		placeholder: true,
 	},
 	{
 		type: "proj",
+		year: 2026,
 		title: {
 			id: "andra-portfolio",
 			en: "andra-portfolio",
@@ -57,6 +73,7 @@ export const GALLERY: GalleryItem[] = [
 	},
 	{
 		type: "cert",
+		year: 2025,
 		title: {
 			id: "Bank Jateng Syariah",
 			en: "Bank Jateng Syariah",
@@ -67,10 +84,16 @@ export const GALLERY: GalleryItem[] = [
 			en: "Certificate of appreciation from Bank Jateng Syariah during the Industry Class.",
 			ja: "産業クラス期間中にBank Jateng Syariahから授与された表彰状。",
 		},
+		image: {
+			src: "/piagambankjateng.jpg",
+			width: 1243,
+			height: 559,
+		},
 		placeholder: true,
 	},
 	{
 		type: "doc",
+		year: 2026,
 		title: {
 			id: "Foto profil",
 			en: "Profile photo",
@@ -81,10 +104,16 @@ export const GALLERY: GalleryItem[] = [
 			en: "Personal documentation.",
 			ja: "個人の記録写真。",
 		},
+		image: {
+			src: "/aznew.jpg",
+			width: 648,
+			height: 621,
+		},
 		placeholder: true,
 	},
 	{
 		type: "proj",
+		year: 2026,
 		title: {
 			id: "nova.js",
 			en: "nova.js",
@@ -100,6 +129,7 @@ export const GALLERY: GalleryItem[] = [
 	},
 	{
 		type: "cert",
+		year: 2026,
 		title: {
 			id: "Lulusan Terbaik",
 			en: "Best Graduate",
@@ -115,6 +145,7 @@ export const GALLERY: GalleryItem[] = [
 	},
 	{
 		type: "proj",
+		year: 2026,
 		title: {
 			id: "zarman-creative",
 			en: "zarman-creative",
@@ -126,6 +157,66 @@ export const GALLERY: GalleryItem[] = [
 			ja: "ReactとMotionで制作したインタラクティブなショーケース。",
 		},
 		link: "https://zarman-creative.vercel.app",
+		placeholder: true,
+	},
+	{
+		type: "cert",
+		year: 2026,
+		title: {
+			id: "Sertifikat Kelulusan Kelas Industri",
+			en: "Industry Class Completion Certificate",
+			ja: "産業クラス修了証",
+		},
+		description: {
+			id: "Sertifikat kelulusan Kelas Web Backend Level Advance di Crocodic Academy untuk SMK Palapa Semarang, 2026.",
+			en: "Completion certificate for the Advanced Web Backend Class at Crocodic Academy, issued to SMK Palapa Semarang in 2026.",
+			ja: "2026年にSMK Palapa Semarangへ発行されたCrocodic AcademyのWebバックエンド上級クラス修了証。",
+		},
+		image: {
+			src: "/kelasindustri.webp",
+			width: 3510,
+			height: 2482,
+		},
+		placeholder: true,
+	},
+	{
+		type: "cert",
+		year: 2025,
+		title: {
+			id: "Sertifikat Magang Crocodic",
+			en: "Crocodic Internship Certificate",
+			ja: "Crocodicインターン証明書",
+		},
+		description: {
+			id: "Sertifikat praktik kerja lapangan sebagai Engineer Website di Crocodic, PT Taman Media Indonesia, selama lima bulan pada 2025.",
+			en: "Certificate of internship as a Website Engineer at Crocodic, PT Taman Media Indonesia, for five months in 2025.",
+			ja: "2025年にCrocodic（PT Taman Media Indonesia）でWebエンジニアとして5か月間インターンした証明書。",
+		},
+		image: {
+			src: "/Diandra-Sertifikat Magang 2025.webp",
+			width: 3504,
+			height: 2479,
+		},
+		placeholder: true,
+	},
+	{
+		type: "cert",
+		year: 2026,
+		title: {
+			id: "Member Resmi IMPHNEN",
+			en: "Official IMPHNEN Member",
+			ja: "IMPHNEN正式メンバー",
+		},
+		description: {
+			id: "Sertifikat member resmi komunitas IMPHNEN Jawa Tengah atas nama AndraZero121, bergabung 14 November 2026.",
+			en: "Official member certificate of the IMPHNEN community in Central Java for AndraZero121, joined 14 November 2026.",
+			ja: "2026年11月14日に加入したAndraZero121のIMPHNEN中央ジャワコミュニティ正式メンバー証明書。",
+		},
+		image: {
+			src: "/sertifikatimphenen.jpeg",
+			width: 2480,
+			height: 1754,
+		},
 		placeholder: true,
 	},
 ];

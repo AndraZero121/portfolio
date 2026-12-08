@@ -103,7 +103,7 @@ export const COPY: Record<Locale, Copy> = {
 		},
 		gl_ix: "06 · Galeri",
 		gl_h: "Dokumentasi & Karya",
-		gl_note: "Mockup · gambar masih placeholder, klik untuk membuka modal",
+		gl_note: "Dokumentasi · klik untuk membuka gambar",
 		ty_doc: "Dokumentasi",
 		ty_cert: "Sertifikat",
 		ty_proj: "Project",
@@ -130,7 +130,7 @@ export const COPY: Record<Locale, Copy> = {
 		ab_h: "About Me",
 		ab_h3: "Hi, my name is <em>Andra.</em>",
 		ab_p1:
-			"My name is <b>Diandra Anursa Syabandira</b>, but people call me <b>Andra</b>. Online, you may know me as <b>AndraZero121</b>. I am a website programmer, specifically a <b>Backend Developer</b>, and I am studying <b>Infra and DevOps</b> more deeply.",
+			"My name is <b>Diandra Anursa Syabandira</b>, but people call me <b>Andra</b>. In online, you may know me as <b>AndraZero121</b>. I am a website programmer, specifically a <b>Backend Developer</b>, and I am studying <b>Infra and DevOps</b> more deeply.",
 		ab_p2:
 			'I graduated from <a class="u" href="https://smkpalapasemarang.sch.id" target="_blank" rel="noopener noreferrer">SMK Palapa Semarang</a>. My interest in both hardware and software is what made me a developer.',
 		ab_p3:
@@ -152,7 +152,7 @@ export const COPY: Record<Locale, Copy> = {
 		byAndra: "AndraZero121",
 		byNova: "untrustnova",
 		sk_ix: "05 · Tech Stack",
-		sk_h: "Tools I use",
+		sk_h: "Tools I Use",
 		tools: "tools",
 		sk_cat: {
 			id: "Programming Languages & Frameworks",
@@ -166,7 +166,7 @@ export const COPY: Record<Locale, Copy> = {
 		},
 		gl_ix: "06 · Gallery",
 		gl_h: "Documentation & Work",
-		gl_note: "Mockup · images are placeholders, click to open the modal",
+		gl_note: "Documentation · click to open the image",
 		ty_doc: "Documentation",
 		ty_cert: "Certificate",
 		ty_proj: "Project",
@@ -229,7 +229,7 @@ export const COPY: Record<Locale, Copy> = {
 		},
 		gl_ix: "06 · ギャラリー",
 		gl_h: "記録と制作物",
-		gl_note: "モックアップ · 画像は仮のものです。クリックでモーダルを開きます",
+		gl_note: "記録 · クリックで画像を開く",
 		ty_doc: "記録",
 		ty_cert: "証明書",
 		ty_proj: "プロジェクト",

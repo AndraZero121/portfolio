@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import RichText from "../src/components/RichText.tsx";
-import { GALLERY } from "../src/content/gallery.ts";
 import { COPY } from "../src/content/copy.ts";
+import { GALLERY } from "../src/content/gallery.ts";
+import { iconFor, STACK } from "../src/content/stack.ts";
 import { EASE, stagger } from "../src/lib/motion.ts";
+import { DEFAULT_WORKS } from "../src/server/works.ts";
 
 test("shared easing is the Urakata curve", () => {
 	assert.deepEqual(EASE, [0.22, 1, 0.36, 1]);
@@ -33,10 +37,42 @@ test("every locale has a modal link label", () => {
 	assert.equal(COPY.ja.mo, "リンクを開く");
 });
 
-test("gallery items are all labeled placeholders", () => {
-	assert.equal(GALLERY.length, 8);
+test("gallery maps every bundled photo to an item", () => {
+	const images = GALLERY.flatMap((item) => (item.image ? [item.image.src] : []));
+	assert.equal(GALLERY.length, 11);
+	assert.deepEqual(images, [
+		"/sertifikatlksjuara3.jpg",
+		"/piagambankjateng.jpg",
+		"/aznew.jpg",
+		"/kelasindustri.webp",
+		"/Diandra-Sertifikat Magang 2025.webp",
+		"/sertifikatimphenen.jpeg",
+	]);
+	for (const src of images) {
+		assert.ok(existsSync(join(process.cwd(), "public", src.slice(1))), src);
+	}
+});
+
+test("certificate copy is localized and the LKS year matches the photo", () => {
+	const lks = GALLERY.find((item) => item.title.id === "Juara 3 LKS");
+	assert.equal(lks?.year, 2024);
+	for (const title of [
+		"Sertifikat Kelulusan Kelas Industri",
+		"Sertifikat Magang Crocodic",
+		"Member Resmi IMPHNEN",
+	]) {
+		const item = GALLERY.find((entry) => entry.title.id === title);
+		assert.ok(item, title);
+		assert.ok(item.title.en.trim().length > 0);
+		assert.ok(item.description.id.trim().length > 0);
+		assert.ok(item.description.en.trim().length > 0);
+		assert.ok(item.description.ja.trim().length > 0);
+	}
+});
+
+test("items without a photo stay honest as placeholders", () => {
+	assert.equal(GALLERY.filter((item) => !item.image).length, 5);
 	assert.ok(GALLERY.every((item) => item.placeholder === true));
-	assert.ok(GALLERY.every((item) => item.title.id.trim().length > 0));
 });
 
 test("RichText extracts anchor href URL instead of full tag", () => {
@@ -48,4 +84,33 @@ test("RichText extracts anchor href URL instead of full tag", () => {
 	assert.match(html, /href="https:\/\/smkpalapasemarang\.sch\.id"/);
 	assert.match(html, /href="https:\/\/github\.com\/untrustnova"/);
 	assert.ok(!html.includes("href=\"<a"));
+});
+
+test("DEFAULT_WORKS contains the 7 requested repositories with tech stacks and topics", () => {
+	const ids = DEFAULT_WORKS.map((item) => item.id);
+	assert.deepEqual(ids, [
+		"kuzunoha",
+		"andra-portfolio",
+		"shiroko-nn-code-php",
+		"zarman-creative-showcase",
+		"rusters-core",
+		"rusters-cli",
+		"nova",
+	]);
+	assert.ok(DEFAULT_WORKS.every((item) => item.techStack.length > 0));
+	assert.ok(DEFAULT_WORKS.every((item) => item.topics.length > 0));
+});
+
+test("every Tech Stack tool has an icon and hover brand colors", () => {
+	const allNames = STACK.flatMap((category) => [
+		...category.primary,
+		...category.other,
+	]);
+	for (const name of allNames) {
+		const icon = iconFor(name);
+		assert.ok(icon, `Missing icon for ${name}`);
+		assert.ok(icon.path.length > 0, `Empty SVG path for ${name}`);
+		assert.match(icon.onDark, /^#[0-9A-Fa-f]{6}$/);
+		assert.match(icon.onLight, /^#[0-9A-Fa-f]{6}$/);
+	}
 });
