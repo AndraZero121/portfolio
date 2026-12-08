@@ -19,7 +19,11 @@ const config = defineConfig({
 		}),
 		nitro(),
 		tailwindcss(),
-		tanstackStart(),
+		tanstackStart({
+			server: {
+				entry: "./server-entry.ts",
+			},
+		}),
 		viteReact(),
 	],
 });
