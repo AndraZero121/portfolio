@@ -10,6 +10,9 @@ import { defineConfig } from "vite";
 
 const config = defineConfig({
 	resolve: { tsconfigPaths: true },
+	build: {
+		sourcemap: true,
+	},
 	plugins: [
 		devtools(),
 		paraglideVitePlugin({

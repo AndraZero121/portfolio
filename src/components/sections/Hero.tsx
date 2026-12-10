@@ -49,15 +49,54 @@ export default function Hero() {
 	);
 
 	useEffect(() => {
-		const update = () => {
+		let maxScroll = 0;
+		let rafId = 0;
+
+		const measure = () => {
+			maxScroll = Math.max(
+				0,
+				document.documentElement.scrollHeight - window.innerHeight,
+			);
+		};
+
+		const paintProgress = () => {
+			rafId = 0;
 			const el = progressRef.current;
 			if (!el) return;
-			const max = document.documentElement.scrollHeight - window.innerHeight;
-			el.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+			const ratio = maxScroll > 0 ? Math.min(1, window.scrollY / maxScroll) : 0;
+			el.style.transform = `scaleX(${ratio})`;
 		};
-		update();
-		window.addEventListener("scroll", update, { passive: true });
-		return () => window.removeEventListener("scroll", update);
+
+		const scheduleUpdate = () => {
+			if (rafId) return;
+			rafId = window.requestAnimationFrame(paintProgress);
+		};
+
+		const scheduleMeasureAndUpdate = () => {
+			if (rafId) window.cancelAnimationFrame(rafId);
+			rafId = window.requestAnimationFrame(() => {
+				measure();
+				paintProgress();
+			});
+		};
+
+		scheduleMeasureAndUpdate();
+		window.addEventListener("scroll", scheduleUpdate, { passive: true });
+		window.addEventListener("resize", scheduleMeasureAndUpdate, {
+			passive: true,
+		});
+		const resizeObserver =
+			typeof ResizeObserver !== "undefined"
+				? new ResizeObserver(scheduleMeasureAndUpdate)
+				: null;
+		resizeObserver?.observe(document.documentElement);
+
+		return () => {
+			if (rafId) window.cancelAnimationFrame(rafId);
+			window.removeEventListener("scroll", scheduleUpdate);
+			window.removeEventListener("resize", scheduleMeasureAndUpdate);
+			resizeObserver?.disconnect();
+		};
 	}, []);
 
 	return (
@@ -92,9 +131,9 @@ export default function Hero() {
 			<div className="content">
 				<motion.p
 					className="hello"
-					initial={reduce ? false : { opacity: 0, y: 10 }}
+					initial={reduce ? false : { opacity: 1, y: 6 }}
 					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.8, delay: 0.35, ease: EASE }}
+					transition={{ duration: 0.45, delay: 0.05, ease: EASE }}
 				>
 					<b lang="ja">はじめまして</b>
 					<span>{copy.hello}</span>
@@ -106,11 +145,11 @@ export default function Hero() {
 							<span className="cw" key={char}>
 								<motion.span
 									className="ch"
-									initial={reduce ? false : { y: "108%" }}
+									initial={reduce ? false : { y: "24%" }}
 									animate={{ y: "0%" }}
 									transition={{
-										duration: reduce ? 0 : 1.15,
-										delay: reduce ? 0 : 0.6 + index * 0.1,
+										duration: reduce ? 0 : 0.65,
+										delay: reduce ? 0 : 0.06 + index * 0.05,
 										ease: EASE,
 									}}
 								>
@@ -130,9 +169,9 @@ export default function Hero() {
 
 				<motion.div
 					className="sub"
-					initial={reduce ? false : { opacity: 0, y: 12 }}
+					initial={reduce ? false : { opacity: 1, y: 8 }}
 					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.9, delay: 1.4, ease: EASE }}
+					transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
 				>
 					<span className="k" lang="ja">
 						アンドラ
@@ -144,17 +183,17 @@ export default function Hero() {
 					<div className="fl">
 						<motion.p
 							className="lead"
-							initial={reduce ? false : { opacity: 0, y: 14 }}
+							initial={reduce ? false : { opacity: 1, y: 8 }}
 							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.9, delay: 1.6, ease: EASE }}
+							transition={{ duration: 0.55, delay: 0.25, ease: EASE }}
 						>
 							<RichText html={copy.lead} />
 						</motion.p>
 						<motion.div
 							className="cta"
-							initial={reduce ? false : { opacity: 0, y: 14 }}
+							initial={reduce ? false : { opacity: 1, y: 8 }}
 							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.9, delay: 1.75, ease: EASE }}
+							transition={{ duration: 0.55, delay: 0.3, ease: EASE }}
 						>
 							<a
 								className="btn p"

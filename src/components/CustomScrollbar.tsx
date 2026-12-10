@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef } from "react";
 export default function CustomScrollbar() {
 	const railRef = useRef<HTMLDivElement>(null);
 	const thumbRef = useRef<HTMLDivElement>(null);
+	const lastThumbHeightRef = useRef(-1);
+	const lastVisibleRef = useRef<"true" | "false" | null>(null);
 
 	const syncScrollbar = useCallback(() => {
 		const rail = railRef.current;
@@ -13,22 +15,32 @@ export default function CustomScrollbar() {
 		const viewportHeight = window.innerHeight;
 		const scrollHeight = doc.scrollHeight;
 		const maxScroll = scrollHeight - viewportHeight;
+		const scrollY = window.scrollY;
 
 		if (maxScroll <= 2) {
-			rail.dataset.visible = "false";
+			if (lastVisibleRef.current !== "false") {
+				lastVisibleRef.current = "false";
+				rail.dataset.visible = "false";
+			}
 			return;
 		}
 
-		rail.dataset.visible = "true";
 		const railHeight = rail.clientHeight;
 		const thumbHeight = Math.max(
 			32,
 			Math.round((viewportHeight / scrollHeight) * railHeight),
 		);
-		const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+		const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
 		const thumbTop = progress * Math.max(0, railHeight - thumbHeight);
 
-		thumb.style.height = `${thumbHeight}px`;
+		if (lastVisibleRef.current !== "true") {
+			lastVisibleRef.current = "true";
+			rail.dataset.visible = "true";
+		}
+		if (lastThumbHeightRef.current !== thumbHeight) {
+			lastThumbHeightRef.current = thumbHeight;
+			thumb.style.height = `${thumbHeight}px`;
+		}
 		thumb.style.transform = `translate3d(0, ${thumbTop}px, 0)`;
 	}, []);
 
@@ -42,7 +54,7 @@ export default function CustomScrollbar() {
 			});
 		};
 
-		syncScrollbar();
+		scheduleSync();
 		window.addEventListener("scroll", scheduleSync, { passive: true });
 		window.addEventListener("resize", scheduleSync, { passive: true });
 

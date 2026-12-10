@@ -433,6 +433,7 @@ interface YTPlayerEvent {
 interface YTPlayerOptions {
 	height: string;
 	width: string;
+	host?: string;
 	videoId: string;
 	playerVars: Record<string, string | number>;
 	events: {
@@ -466,6 +467,7 @@ export default function HeroMusicPlayer() {
 	const [isMuted, setIsMuted] = useState(false);
 	const [isLoop, setIsLoop] = useState(false);
 	const [isShuffle, setIsShuffle] = useState(false);
+	const [apiRequested, setApiRequested] = useState(false);
 	const [isApiReady, setIsApiReady] = useState(false);
 	const [apiFailed, setApiFailed] = useState(false);
 	const [apiAttempt, setApiAttempt] = useState(0);
@@ -486,6 +488,8 @@ export default function HeroMusicPlayer() {
 	const instanceId = useId();
 	const playerHostRef = useRef<HTMLDivElement>(null);
 	const playerRef = useRef<YTPlayerInstance | null>(null);
+	const pendingPlayRef = useRef(false);
+	const tracksFetchedRef = useRef(false);
 	const isSeekingRef = useRef(false);
 	const seekInputRef = useRef<HTMLInputElement>(null);
 	const seekCleanupRef = useRef<(() => void) | null>(null);
@@ -512,6 +516,13 @@ export default function HeroMusicPlayer() {
 	const initialTrackIdRef = useRef(currentTrack.id);
 
 	useEffect(() => {
+		if (
+			tracksFetchedRef.current ||
+			(!expanded && !isHovered && !isFocusVisible && !apiRequested)
+		) {
+			return;
+		}
+		tracksFetchedRef.current = true;
 		let isMounted = true;
 		getMusicTracksFn()
 			.then((dbTracks) => {
@@ -521,11 +532,11 @@ export default function HeroMusicPlayer() {
 		return () => {
 			isMounted = false;
 		};
-	}, []);
+	}, [expanded, isHovered, isFocusVisible, apiRequested]);
 
 	useEffect(() => {
 		void apiAttempt;
-		if (typeof window === "undefined") return;
+		if (!apiRequested || typeof window === "undefined") return;
 		let isMounted = true;
 		let settled = false;
 		setApiFailed(false);
@@ -603,12 +614,13 @@ export default function HeroMusicPlayer() {
 				window.onYouTubeIframeAPIReady = prevOnReady;
 			}
 		};
-	}, [apiAttempt]);
+	}, [apiAttempt, apiRequested]);
 
 	const retryAudio = () => {
 		setIsApiReady(false);
 		setApiFailed(false);
 		setPlayerError(false);
+		setApiRequested(true);
 		document.getElementById("youtube-iframe-api-script")?.remove();
 		setApiAttempt((value) => value + 1);
 	};
@@ -628,6 +640,7 @@ export default function HeroMusicPlayer() {
 		const player = new window.YT.Player(mountEl, {
 			height: "200",
 			width: "200",
+			host: "https://www.youtube-nocookie.com",
 			videoId: initialTrackIdRef.current,
 			playerVars: {
 				autoplay: 0,
@@ -656,7 +669,18 @@ export default function HeroMusicPlayer() {
 						const activeTrack =
 							tracksRef.current[currentIndexRef.current] ??
 							tracksRef.current[0];
-						if (activeTrack && activeTrack.id !== initialTrackIdRef.current) {
+						if (pendingPlayRef.current && activeTrack) {
+							pendingPlayRef.current = false;
+							if (activeTrack.id !== initialTrackIdRef.current) {
+								e.target.loadVideoById(activeTrack.id);
+							} else {
+								e.target.playVideo();
+							}
+							setIsPlaying(true);
+						} else if (
+							activeTrack &&
+							activeTrack.id !== initialTrackIdRef.current
+						) {
 							e.target.cueVideoById(activeTrack.id);
 						}
 					} catch {}
@@ -777,6 +801,10 @@ export default function HeroMusicPlayer() {
 					setIsPlaying(false);
 				}
 			} catch {}
+		} else if (playImmediate) {
+			pendingPlayRef.current = true;
+			setIsBuffering(true);
+			setApiRequested(true);
 		}
 	}, []);
 
@@ -840,7 +868,18 @@ export default function HeroMusicPlayer() {
 	};
 
 	const togglePlay = () => {
-		if (!playerRef.current) return;
+		if (!playerRef.current) {
+			if (apiFailed) {
+				pendingPlayRef.current = true;
+				setIsBuffering(true);
+				retryAudio();
+			} else {
+				pendingPlayRef.current = true;
+				setIsBuffering(true);
+				setApiRequested(true);
+			}
+			return;
+		}
 		try {
 			if (isPlaying) {
 				playerRef.current.pauseVideo();
@@ -952,13 +991,18 @@ export default function HeroMusicPlayer() {
 	const thumbnailUrl = `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
 	const showCoverImg = isPlaying && failedThumbId !== currentTrack.id;
 	const palette = coverPalette;
-	const apiUnavailable = !isApiReady || apiFailed || tracks.length === 0;
+	const apiUnavailable = apiFailed || tracks.length === 0;
+	const playerNotReady = !isApiReady || apiUnavailable;
 	const audioFailed = apiFailed || playerError;
 
 	useEffect(() => {
 		const fallback = getCoverPalette(currentTrack.id);
 		setCoverPalette(fallback);
-		if (typeof window === "undefined" || failedThumbId === currentTrack.id) {
+		if (
+			typeof window === "undefined" ||
+			failedThumbId === currentTrack.id ||
+			(!expanded && !isHovered && !isFocusVisible && !apiRequested)
+		) {
 			return;
 		}
 		if (extractedPaletteCache.has(currentTrack.id)) {
@@ -995,7 +1039,14 @@ export default function HeroMusicPlayer() {
 		return () => {
 			cancelled = true;
 		};
-	}, [currentTrack.id, failedThumbId]);
+	}, [
+		currentTrack.id,
+		failedThumbId,
+		expanded,
+		isHovered,
+		isFocusVisible,
+		apiRequested,
+	]);
 
 	handleNextRef.current = handleNext;
 	handlePrevRef.current = handlePrev;
@@ -1115,7 +1166,7 @@ export default function HeroMusicPlayer() {
 		? copy.audioUnavailable
 		: tracks.length === 0
 			? copy.noTracks
-			: !isApiReady
+			: apiRequested && !isApiReady
 				? copy.loadingShort
 				: copy.idleLabel;
 
@@ -1194,7 +1245,7 @@ export default function HeroMusicPlayer() {
 													copy.audioUnavailable
 												) : tracks.length === 0 ? (
 													copy.noTracks
-												) : !isApiReady ? (
+												) : apiRequested && !isApiReady ? (
 													copy.loadingAudio
 												) : (
 													<TextLoop
@@ -1278,7 +1329,7 @@ export default function HeroMusicPlayer() {
 										onClick={handleOpenClick}
 									>
 										<span className="island-compact-icon" aria-hidden="true">
-											{audioFailed || !isApiReady ? (
+											{audioFailed || (apiRequested && !isApiReady) ? (
 												<Music size={12} />
 											) : (
 												<Play size={11} fill="currentColor" />
@@ -1339,7 +1390,7 @@ export default function HeroMusicPlayer() {
 													? copy.audioUnavailable
 													: playerError
 														? copy.failedToPlay
-														: !isApiReady
+														: apiRequested && !isApiReady
 															? copy.loadingShort
 															: isPlaying
 																? copy.playing
@@ -1448,7 +1499,7 @@ export default function HeroMusicPlayer() {
 												formatTime(currentTime),
 												formatTime(duration),
 											)}
-											disabled={apiUnavailable}
+											disabled={playerNotReady}
 											onPointerDown={startSeek}
 											onMouseDown={startSeek}
 											onTouchStart={startSeek}
@@ -1594,7 +1645,7 @@ export default function HeroMusicPlayer() {
 													<button
 														type="button"
 														aria-label={isMuted ? copy.unmute : copy.mute}
-														disabled={apiUnavailable}
+														disabled={playerNotReady}
 														onClick={toggleMute}
 													>
 														{isMuted || volume === 0 ? (
@@ -1611,7 +1662,7 @@ export default function HeroMusicPlayer() {
 														onChange={handleVolumeChange}
 														aria-label={copy.volumeAudio}
 														aria-valuetext={`${isMuted ? 0 : volume}%`}
-														disabled={apiUnavailable}
+														disabled={playerNotReady}
 													/>
 													<span className="mono">{isMuted ? 0 : volume}%</span>
 												</div>
@@ -1691,9 +1742,9 @@ const PlaylistDrawer = memo(function PlaylistDrawer({
 	}, [playlistScrollRef]);
 
 	useEffect(() => {
-		syncScrollbar();
+		const rafId = window.requestAnimationFrame(syncScrollbar);
 		const el = playlistScrollRef.current;
-		if (!el) return;
+		if (!el) return () => window.cancelAnimationFrame(rafId);
 		const resizeObserver =
 			typeof ResizeObserver !== "undefined"
 				? new ResizeObserver(syncScrollbar)
@@ -1705,6 +1756,7 @@ const PlaylistDrawer = memo(function PlaylistDrawer({
 				: null;
 		mutationObserver?.observe(el, { childList: true });
 		return () => {
+			window.cancelAnimationFrame(rafId);
 			resizeObserver?.disconnect();
 			mutationObserver?.disconnect();
 		};

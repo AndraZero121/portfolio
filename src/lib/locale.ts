@@ -8,6 +8,7 @@ type SupportedLocale = "en" | "id" | "ja";
  */
 export async function switchAppLocale(locale: SupportedLocale): Promise<void> {
 	if (typeof window !== "undefined") {
+		const isSecure = window.location.protocol === "https:";
 		try {
 			const cookieStore = (
 				window as Window & {
@@ -18,6 +19,7 @@ export async function switchAppLocale(locale: SupportedLocale): Promise<void> {
 							path?: string;
 							expires?: number;
 							sameSite?: "lax" | "strict" | "none";
+							secure?: boolean;
 						}) => Promise<void>;
 					};
 				}
@@ -29,10 +31,12 @@ export async function switchAppLocale(locale: SupportedLocale): Promise<void> {
 					path: "/",
 					expires: Date.now() + 31536000 * 1000,
 					sameSite: "lax",
+					...(isSecure ? { secure: true } : {}),
 				});
 			} else if (typeof document !== "undefined") {
+				const secureFlag = isSecure ? "; secure" : "";
 				// biome-ignore lint/suspicious/noDocumentCookie: fallback when Cookie Store API is unavailable
-				document.cookie = `PARAGLIDE_LOCALE=${locale}; path=/; max-age=31536000; samesite=lax`;
+				document.cookie = `PARAGLIDE_LOCALE=${locale}; path=/; max-age=31536000; samesite=lax${secureFlag}`;
 			}
 		} catch {}
 	}

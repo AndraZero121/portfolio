@@ -1,10 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 
-const STEAM_XML_URL = "https://steamcommunity.com/id/AndraZero121/?xml=1";
+const STEAM_XML_URLS = [
+	"https://steamcommunity.com/id/AndraZero121/?xml=1",
+	"https://steamcommunity.com/profiles/76561199195403550/?xml=1",
+] as const;
+const STEAM_MINIPROFILE_URL =
+	"https://steamcommunity.com/miniprofile/1235137822/json";
 const STEAM_PROFILE_URL = "https://steamcommunity.com/id/AndraZero121/";
 const DISCORD_GUILD_ID = "1243898758727467039";
 const DISCORD_WIDGET_URL = `https://discord.com/api/guilds/${DISCORD_GUILD_ID}/widget.json`;
 const DISCORD_INVITE_URL = "https://discord.gg/4JXkh8uJJD";
+
+const BROWSER_UA =
+	"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 export interface SteamGame {
 	name: string;
@@ -43,6 +51,57 @@ export interface AboutCommunityData {
 	steam: SteamProfileData | null;
 	discord: DiscordWidgetData | null;
 }
+
+const DEFAULT_STEAM_PROFILE: SteamProfileData = {
+	personaName: "Manhattan Shiroko",
+	profileUrl: STEAM_PROFILE_URL,
+	avatarUrl:
+		"https://avatars.fastly.steamstatic.com/d0651dcf44237e2c8f711c45e53dba1c95b4f441_full.jpg",
+	onlineState: "offline",
+	stateMessage: "AndraZero121",
+	memberSince: "August 2, 2021",
+	hoursPlayed2Wk: "12.8",
+	mostPlayedGames: [
+		{
+			name: "Umamusume: Pretty Derby",
+			url: "https://steamcommunity.com/app/3224770",
+			iconUrl:
+				"https://shared.fastly.steamstatic.com/community_assets/images/apps/3224770/e6ef0ead88a3ef46988b7aa75e83a8c97c5e48d1.jpg",
+			hoursRecent: "8.0",
+			hoursTotal: "202",
+		},
+		{
+			name: "Blue Archive",
+			url: "https://steamcommunity.com/app/3557620",
+			iconUrl:
+				"https://shared.fastly.steamstatic.com/community_assets/images/apps/3557620/60ec056fcf6bcd2f89f99cac6f28719a2e87ed6a.jpg",
+			hoursRecent: "4.5",
+			hoursTotal: "200",
+		},
+		{
+			name: "TheoTown",
+			url: "https://steamcommunity.com/app/1084020",
+			iconUrl:
+				"https://shared.fastly.steamstatic.com/community_assets/images/apps/1084020/d5702cf0402efb94240f69a505e7c6ee8abb3460.jpg",
+			hoursRecent: "0.3",
+			hoursTotal: "32",
+		},
+	],
+};
+
+const DEFAULT_DISCORD_WIDGET: DiscordWidgetData = {
+	guildId: DISCORD_GUILD_ID,
+	serverName: "Formanova",
+	inviteUrl: DISCORD_INVITE_URL,
+	presenceCount: 0,
+	user: {
+		username: "AndraZero121",
+		handle: "@andrazero121",
+		status: "offline",
+		avatarUrl: null,
+		game: null,
+	},
+};
 
 function decodeXmlEntities(text: string): string {
 	return text
@@ -88,13 +147,7 @@ function safeHttpsUrl(raw: string | null | undefined): string | null {
 	}
 }
 
-async function fetchSteamProfile(): Promise<SteamProfileData | null> {
-	const res = await fetch(STEAM_XML_URL, {
-		signal: AbortSignal.timeout(4000),
-		headers: { "User-Agent": "andra-portfolio-app" },
-	});
-	if (!res.ok) return null;
-	const xml = await res.text();
+function parseSteamXml(xml: string): SteamProfileData | null {
 	const personaName = extractXmlTag(xml, "steamID");
 	if (!personaName) return null;
 
@@ -142,8 +195,61 @@ async function fetchSteamProfile(): Promise<SteamProfileData | null> {
 		stateMessage,
 		memberSince,
 		hoursPlayed2Wk,
-		mostPlayedGames,
+		mostPlayedGames:
+			mostPlayedGames.length > 0
+				? mostPlayedGames
+				: DEFAULT_STEAM_PROFILE.mostPlayedGames,
 	};
+}
+
+interface SteamMiniProfile {
+	persona_name?: string;
+	avatar_url?: string;
+}
+
+async function fetchSteamMiniProfile(): Promise<SteamProfileData | null> {
+	try {
+		const res = await fetch(STEAM_MINIPROFILE_URL, {
+			signal: AbortSignal.timeout(5000),
+			headers: {
+				"User-Agent": BROWSER_UA,
+				Accept: "application/json",
+				"Accept-Language": "en-US,en;q=0.9",
+			},
+		});
+		if (!res.ok) return null;
+		const data = (await res.json()) as SteamMiniProfile;
+		if (!data?.persona_name) return null;
+		return {
+			...DEFAULT_STEAM_PROFILE,
+			personaName: data.persona_name,
+			avatarUrl:
+				safeHttpsUrl(data.avatar_url) ?? DEFAULT_STEAM_PROFILE.avatarUrl,
+		};
+	} catch {
+		return null;
+	}
+}
+
+async function fetchSteamProfile(): Promise<SteamProfileData | null> {
+	for (const url of STEAM_XML_URLS) {
+		try {
+			const res = await fetch(url, {
+				signal: AbortSignal.timeout(6500),
+				headers: {
+					"User-Agent": BROWSER_UA,
+					Accept: "application/xml,text/xml;q=0.9,*/*;q=0.8",
+					"Accept-Language": "en-US,en;q=0.9",
+				},
+			});
+			if (!res.ok) continue;
+			const xml = await res.text();
+			const parsed = parseSteamXml(xml);
+			if (parsed) return parsed;
+		} catch {}
+	}
+
+	return fetchSteamMiniProfile();
 }
 
 interface RawDiscordMember {
@@ -167,8 +273,11 @@ interface RawDiscordWidget {
 
 async function fetchDiscordWidget(): Promise<DiscordWidgetData | null> {
 	const res = await fetch(DISCORD_WIDGET_URL, {
-		signal: AbortSignal.timeout(4000),
-		headers: { Accept: "application/json" },
+		signal: AbortSignal.timeout(5000),
+		headers: {
+			"User-Agent": BROWSER_UA,
+			Accept: "application/json",
+		},
 	});
 	if (!res.ok) return null;
 	const data = (await res.json()) as RawDiscordWidget;
@@ -201,6 +310,8 @@ async function fetchDiscordWidget(): Promise<DiscordWidgetData | null> {
 
 let communityCache: { timestamp: number; data: AboutCommunityData } | null =
 	null;
+let lastLiveSteam: SteamProfileData | null = null;
+let lastLiveDiscord: DiscordWidgetData | null = null;
 const CACHE_TTL_MS = 2 * 60 * 1000;
 
 export const getAboutCommunityFn = createServerFn({ method: "GET" }).handler(
@@ -217,12 +328,19 @@ export const getAboutCommunityFn = createServerFn({ method: "GET" }).handler(
 			fetchDiscordWidget(),
 		]);
 
+		const liveSteam = steamRes.status === "fulfilled" ? steamRes.value : null;
+		const liveDiscord =
+			discordRes.status === "fulfilled" ? discordRes.value : null;
+
+		if (liveSteam) lastLiveSteam = liveSteam;
+		if (liveDiscord) lastLiveDiscord = liveDiscord;
+
 		const data: AboutCommunityData = {
-			steam: steamRes.status === "fulfilled" ? steamRes.value : null,
-			discord: discordRes.status === "fulfilled" ? discordRes.value : null,
+			steam: liveSteam ?? lastLiveSteam ?? DEFAULT_STEAM_PROFILE,
+			discord: liveDiscord ?? lastLiveDiscord ?? DEFAULT_DISCORD_WIDGET,
 		};
 
-		if (data.steam || data.discord) {
+		if (liveSteam || liveDiscord) {
 			communityCache = { timestamp: Date.now(), data };
 		}
 		return data;

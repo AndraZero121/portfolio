@@ -23,45 +23,24 @@ export default function PageLoader() {
 
 	useEffect(() => {
 		let cancelled = false;
-		const startedAt = performance.now();
-		const minDuration = reduce ? 120 : 520;
-		const maxWait = reduce ? 400 : 2200;
+		const minDuration = reduce ? 60 : 160;
+		const maxWait = reduce ? 250 : 650;
 
+		let hideTimer = 0;
 		const finish = () => {
 			if (cancelled) return;
-			const elapsed = performance.now() - startedAt;
-			const remaining = Math.max(0, minDuration - elapsed);
-			window.setTimeout(() => {
-				if (!cancelled) setVisible(false);
-			}, remaining);
+			setVisible(false);
 		};
 
-		const waitForLoad = new Promise<void>((resolve) => {
-			if (document.readyState === "complete") {
-				resolve();
-				return;
-			}
-			const onLoad = () => {
-				window.removeEventListener("load", onLoad);
-				resolve();
-			};
-			window.addEventListener("load", onLoad, { once: true });
+		const rafId = window.requestAnimationFrame(() => {
+			hideTimer = window.setTimeout(finish, minDuration);
 		});
-
-		const waitForFonts =
-			"fonts" in document && document.fonts?.ready
-				? document.fonts.ready.then(() => undefined).catch(() => undefined)
-				: Promise.resolve();
-
 		const fallbackTimer = window.setTimeout(finish, maxWait);
-
-		Promise.all([waitForLoad, waitForFonts]).then(() => {
-			window.clearTimeout(fallbackTimer);
-			finish();
-		});
 
 		return () => {
 			cancelled = true;
+			window.cancelAnimationFrame(rafId);
+			window.clearTimeout(hideTimer);
 			window.clearTimeout(fallbackTimer);
 		};
 	}, [reduce]);
@@ -78,7 +57,7 @@ export default function PageLoader() {
 					initial={{ opacity: 1 }}
 					exit={{
 						opacity: 0,
-						transition: { duration: reduce ? 0.15 : 0.48, ease: EASE },
+						transition: { duration: reduce ? 0.1 : 0.28, ease: EASE },
 					}}
 				>
 					<div className="page-loader-inner">
