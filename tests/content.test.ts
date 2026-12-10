@@ -27,7 +27,7 @@ test("copy dictionary carries the three locales", () => {
 	assert.equal(COPY.en.hello, "Meet me,");
 	assert.equal(
 		COPY.ja.role,
-		"The night is still young, take your time to relax.",
+		"The night is still young, take your time to relax, and always be happy even your problem is hard.",
 	);
 });
 
@@ -37,13 +37,12 @@ test("every locale has a modal link label", () => {
 	assert.equal(COPY.ja.mo, "リンクを開く");
 });
 
-test("gallery maps every bundled photo to an item", () => {
-	const images = GALLERY.flatMap((item) => (item.image ? [item.image.src] : []));
-	assert.equal(GALLERY.length, 11);
+test("gallery maps every bundled certificate and award photo to an item", () => {
+	const images = GALLERY.map((item) => item.image.src);
+	assert.equal(GALLERY.length, 5);
 	assert.deepEqual(images, [
 		"/sertifikatlksjuara3.jpg",
 		"/piagambankjateng.jpg",
-		"/aznew.jpg",
 		"/kelasindustri.webp",
 		"/Diandra-Sertifikat Magang 2025.webp",
 		"/sertifikatimphenen.jpeg",
@@ -70,9 +69,11 @@ test("certificate copy is localized and the LKS year matches the photo", () => {
 	}
 });
 
-test("items without a photo stay honest as placeholders", () => {
-	assert.equal(GALLERY.filter((item) => !item.image).length, 5);
-	assert.ok(GALLERY.every((item) => item.placeholder === true));
+test("every gallery item has a bundled image and certificate or award type", () => {
+	assert.ok(GALLERY.every((item) => Boolean(item.image?.src)));
+	assert.ok(
+		GALLERY.every((item) => item.type === "award" || item.type === "cert"),
+	);
 });
 
 test("every gallery tile class has grid spans", () => {
@@ -115,7 +116,7 @@ test("RichText extracts anchor href URL instead of full tag", () => {
 	assert.ok(!html.includes("href=\"<a"));
 });
 
-test("DEFAULT_WORKS contains the 7 requested repositories with tech stacks and topics", () => {
+test("DEFAULT_WORKS contains the 9 requested repositories with tech stacks and topics", () => {
 	const ids = DEFAULT_WORKS.map((item) => item.id);
 	assert.deepEqual(ids, [
 		"kuzunoha",
@@ -125,6 +126,8 @@ test("DEFAULT_WORKS contains the 7 requested repositories with tech stacks and t
 		"rusters-core",
 		"rusters-cli",
 		"nova",
+		"vite-study-finance-dashboard",
+		"az-chat-ai",
 	]);
 	assert.ok(DEFAULT_WORKS.every((item) => item.techStack.length > 0));
 	assert.ok(DEFAULT_WORKS.every((item) => item.topics.length > 0));

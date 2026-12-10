@@ -3,7 +3,217 @@ import { ArrowUpRight, Moon, Sun } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { TextShimmer } from "#/components/ui/text-shimmer";
-import { getLocale, setLocale } from "#/paraglide/runtime";
+import type { Locale } from "#/content/copy.ts";
+import { switchAppLocale } from "#/lib/locale";
+import { getLocale } from "#/paraglide/runtime";
+
+interface NavCopy {
+	brandHome: string;
+	openNav: string;
+	closeNav: string;
+	menuDialog: string;
+	toLight: string;
+	toDark: string;
+	lightTitle: string;
+	darkTitle: string;
+	switchLang: (name: string) => string;
+	items: ReadonlyArray<{
+		number: string;
+		label: string;
+		jp: string;
+		watermark: string;
+		href: string;
+	}>;
+}
+
+const NAV_COPY: Record<Locale, NavCopy> = {
+	id: {
+		brandHome: "ANDRA - Kembali ke beranda",
+		openNav: "Buka navigasi",
+		closeNav: "Tutup navigasi",
+		menuDialog: "Navigasi Menu",
+		toLight: "Ganti ke mode terang",
+		toDark: "Ganti ke mode gelap",
+		lightTitle: "Mode Terang",
+		darkTitle: "Mode Gelap",
+		switchLang: (name) => `Ganti bahasa ke ${name}`,
+		items: [
+			{
+				number: "一",
+				label: "BERANDA",
+				jp: "ホーム",
+				watermark: "始",
+				href: "#home",
+			},
+			{
+				number: "二",
+				label: "TENTANG",
+				jp: "概要",
+				watermark: "意",
+				href: "#about",
+			},
+			{
+				number: "三",
+				label: "PERJALANAN",
+				jp: "経歴",
+				watermark: "歴",
+				href: "#experience",
+			},
+			{
+				number: "四",
+				label: "KARYA",
+				jp: "実績",
+				watermark: "作",
+				href: "#works",
+			},
+			{
+				number: "五",
+				label: "TECH STACK",
+				jp: "技術",
+				watermark: "技",
+				href: "#stack",
+			},
+			{
+				number: "六",
+				label: "SERTIFIKAT",
+				jp: "証明書・表彰",
+				watermark: "記",
+				href: "#gallery",
+			},
+			{
+				number: "七",
+				label: "KONTAK",
+				jp: "連絡",
+				watermark: "通",
+				href: "#contact",
+			},
+		],
+	},
+	en: {
+		brandHome: "ANDRA - Back to home",
+		openNav: "Open navigation",
+		closeNav: "Close navigation",
+		menuDialog: "Navigation Menu",
+		toLight: "Switch to light mode",
+		toDark: "Switch to dark mode",
+		lightTitle: "Light Mode",
+		darkTitle: "Dark Mode",
+		switchLang: (name) => `Switch language to ${name}`,
+		items: [
+			{
+				number: "一",
+				label: "HOME",
+				jp: "ホーム",
+				watermark: "始",
+				href: "#home",
+			},
+			{
+				number: "二",
+				label: "ABOUT",
+				jp: "概要",
+				watermark: "意",
+				href: "#about",
+			},
+			{
+				number: "三",
+				label: "JOURNEY",
+				jp: "経歴",
+				watermark: "歴",
+				href: "#experience",
+			},
+			{
+				number: "四",
+				label: "WORKS",
+				jp: "実績",
+				watermark: "作",
+				href: "#works",
+			},
+			{
+				number: "五",
+				label: "TECH STACK",
+				jp: "技術",
+				watermark: "技",
+				href: "#stack",
+			},
+			{
+				number: "六",
+				label: "AWARDS",
+				jp: "証明書・表彰",
+				watermark: "記",
+				href: "#gallery",
+			},
+			{
+				number: "七",
+				label: "CONTACT",
+				jp: "連絡",
+				watermark: "通",
+				href: "#contact",
+			},
+		],
+	},
+	ja: {
+		brandHome: "ANDRA - ホームへ戻る",
+		openNav: "ナビゲーションを開く",
+		closeNav: "ナビゲーションを閉じる",
+		menuDialog: "ナビゲーションメニュー",
+		toLight: "ライトモードに切り替え",
+		toDark: "ダークモードに切り替え",
+		lightTitle: "ライトモード",
+		darkTitle: "ダークモード",
+		switchLang: (name) => `言語を${name}に切り替え`,
+		items: [
+			{
+				number: "一",
+				label: "HOME",
+				jp: "ホーム",
+				watermark: "始",
+				href: "#home",
+			},
+			{
+				number: "二",
+				label: "ABOUT",
+				jp: "概要",
+				watermark: "意",
+				href: "#about",
+			},
+			{
+				number: "三",
+				label: "JOURNEY",
+				jp: "経歴",
+				watermark: "歴",
+				href: "#experience",
+			},
+			{
+				number: "四",
+				label: "WORKS",
+				jp: "実績",
+				watermark: "作",
+				href: "#works",
+			},
+			{
+				number: "五",
+				label: "TECH STACK",
+				jp: "技術",
+				watermark: "技",
+				href: "#stack",
+			},
+			{
+				number: "六",
+				label: "AWARDS",
+				jp: "証明書・表彰",
+				watermark: "記",
+				href: "#gallery",
+			},
+			{
+				number: "七",
+				label: "CONTACT",
+				jp: "連絡",
+				watermark: "通",
+				href: "#contact",
+			},
+		],
+	},
+};
 
 // Flag SVGs
 const FlagUK = ({ className }: { className?: string }) => (
@@ -131,13 +341,15 @@ export default function Navbar() {
 	const [isBrandHovered, setIsBrandHovered] = useState(false);
 	const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 	const [isDark, setIsDark] = useState(false);
-	const [selectedLocale, setSelectedLocale] = useState(() => {
+	const [selectedLocale, setSelectedLocale] = useState<Locale>(() => {
 		try {
-			return (getLocale() as string) || "en";
+			const loc = getLocale() as Locale;
+			return loc in NAV_COPY ? loc : "en";
 		} catch {
 			return "en";
 		}
 	});
+	const navCopy = NAV_COPY[selectedLocale] ?? NAV_COPY.en;
 	const menuButtonRef = useRef<HTMLButtonElement>(null);
 	const lenis = useLenis();
 
@@ -196,50 +408,7 @@ export default function Navbar() {
 		}
 	}, [isOpen, lenis]);
 
-	const menuItems = [
-		{
-			number: "一",
-			label: "HOME",
-			jp: "ホーム",
-			watermark: "始",
-			href: "#home",
-		},
-		{
-			number: "二",
-			label: "ABOUT",
-			jp: "概要",
-			watermark: "意",
-			href: "#about",
-		},
-		{
-			number: "三",
-			label: "WORKS",
-			jp: "実績",
-			watermark: "作",
-			href: "#works",
-		},
-		{
-			number: "四",
-			label: "STACK",
-			jp: "技術",
-			watermark: "技",
-			href: "#stack",
-		},
-		{
-			number: "五",
-			label: "EXPERIENCE",
-			jp: "経歴",
-			watermark: "歴",
-			href: "#experience",
-		},
-		{
-			number: "六",
-			label: "CONTACT",
-			jp: "連絡",
-			watermark: "通",
-			href: "#contact",
-		},
-	];
+	const menuItems = navCopy.items;
 
 	const socialLinks = [
 		{
@@ -249,7 +418,7 @@ export default function Navbar() {
 		},
 		{
 			label: "Instagram",
-			href: "https://instagram.com/notonlyandra",
+			href: "https://instagram.com/andrazero121",
 			icon: InstagramIcon,
 		},
 		{
@@ -288,13 +457,10 @@ export default function Navbar() {
 	return (
 		<>
 			{!isOpen && (
-				<div
-					aria-hidden="true"
-					className="nav-backdrop fixed top-0 left-0 right-0 z-20 pointer-events-none h-[4.5rem] sm:h-[5.5rem]"
-				>
-					<div className="nav-backdrop-blur" />
-					<div className="nav-backdrop-grad" />
-				</div>
+				<>
+					<div aria-hidden="true" className="nav-backdrop-blur" />
+					<div aria-hidden="true" className="nav-backdrop-grad" />
+				</>
 			)}
 
 			{/* Brand Header */}
@@ -311,7 +477,7 @@ export default function Navbar() {
 						onMouseLeave={() => setIsBrandHovered(false)}
 						onFocus={() => setIsBrandHovered(true)}
 						onBlur={() => setIsBrandHovered(false)}
-						aria-label="ANDRA - Kembali ke beranda"
+						aria-label={navCopy.brandHome}
 						className="group/brand pointer-events-auto flex items-center gap-3 select-none cursor-pointer bg-transparent border-0 p-0 min-h-[44px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
 					>
 						<img
@@ -356,7 +522,7 @@ export default function Navbar() {
 						data-nav-toggle="true"
 						type="button"
 						onClick={() => setIsOpen(!isOpen)}
-						aria-label={isOpen ? "Tutup navigasi" : "Buka navigasi"}
+						aria-label={isOpen ? navCopy.closeNav : navCopy.openNav}
 						aria-expanded={isOpen}
 						whileHover={{ scale: 1.05 }}
 						whileTap={{ scale: 0.92 }}
@@ -413,7 +579,7 @@ export default function Navbar() {
 						data-lenis-prevent
 						role="dialog"
 						aria-modal="true"
-						aria-label="Navigasi Menu"
+						aria-label={navCopy.menuDialog}
 						initial={{ opacity: 0, y: -16 }}
 						animate={{ opacity: 1, y: 0 }}
 						exit={{ opacity: 0, y: -16 }}
@@ -462,7 +628,7 @@ export default function Navbar() {
 											},
 										},
 									}}
-									className="flex flex-col space-y-2 sm:space-y-3"
+									className="flex flex-col space-y-1.5 sm:space-y-2"
 								>
 									{menuItems.map((item, index) => {
 										const isHovered = hoveredIndex === index;
@@ -497,7 +663,7 @@ export default function Navbar() {
 														e.preventDefault();
 														handleLinkClick(item.href);
 													}}
-													className={`group relative flex items-center justify-between py-2 sm:py-3 transition-opacity duration-300 no-underline ${
+													className={`group relative flex items-center justify-between py-1.5 sm:py-2.5 transition-opacity duration-300 no-underline ${
 														isOtherHovered ? "opacity-25" : "opacity-100"
 													}`}
 												>
@@ -507,7 +673,7 @@ export default function Navbar() {
 															className={`font-sans font-medium tracking-wider text-xs sm:text-sm transition-colors duration-200 select-none ${
 																isHovered
 																	? "text-white font-bold"
-																	: "text-zinc-600"
+																	: "text-zinc-400"
 															}`}
 														>
 															{item.number}
@@ -523,7 +689,7 @@ export default function Navbar() {
 															className="flex items-baseline gap-4 sm:gap-6"
 														>
 															<span
-																className={`text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white transition-all duration-200 ${
+																className={`text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white transition-all duration-200 ${
 																	isHovered
 																		? "opacity-100 drop-shadow-[0_0_24px_rgba(255,255,255,0.3)]"
 																		: "opacity-85"
@@ -535,7 +701,7 @@ export default function Navbar() {
 															<span
 																lang="ja"
 																className={`text-xs sm:text-base font-normal tracking-wider transition-colors duration-200 ${
-																	isHovered ? "text-zinc-300" : "text-zinc-600"
+																	isHovered ? "text-zinc-200" : "text-zinc-400"
 																}`}
 															>
 																{item.jp}
@@ -591,16 +757,14 @@ export default function Navbar() {
 													type="button"
 													onClick={() => {
 														setSelectedLocale(lang.code);
-														try {
-															setLocale(lang.code);
-														} catch {}
+														void switchAppLocale(lang.code);
 													}}
-													aria-label={`Switch language to ${lang.name}`}
+													aria-label={navCopy.switchLang(lang.name)}
 													title={lang.name}
-													className={`transition-all duration-200 cursor-pointer p-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+													className={`transition-all duration-200 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
 														isActive
 															? "scale-110 opacity-100 ring-1 ring-white/60 shadow-xs"
-															: "opacity-40 hover:opacity-90 hover:scale-105"
+															: "opacity-55 hover:opacity-95 hover:scale-105"
 													}`}
 												>
 													<FlagComponent className="w-5 h-3.5 rounded-[2px] block shadow-xs" />
@@ -614,11 +778,9 @@ export default function Navbar() {
 									<button
 										type="button"
 										onClick={() => setAppTheme(!isDark)}
-										aria-label={
-											isDark ? "Ganti ke mode terang" : "Ganti ke mode gelap"
-										}
-										className="p-1 text-zinc-400 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white flex items-center justify-center"
-										title={isDark ? "Mode Terang" : "Mode Gelap"}
+										aria-label={isDark ? navCopy.toLight : navCopy.toDark}
+										className="min-w-[44px] min-h-[44px] p-2 text-zinc-400 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white flex items-center justify-center"
+										title={isDark ? navCopy.lightTitle : navCopy.darkTitle}
 									>
 										<motion.div
 											key={isDark ? "dark" : "light"}
@@ -638,8 +800,8 @@ export default function Navbar() {
 
 								<div className="flex flex-wrap items-center justify-center sm:justify-end gap-4 sm:gap-5 text-white">
 									<a
-										href="mailto:diandraanursasyabandira@gmail.com"
-										className="!text-white hover:!opacity-80 transition-opacity no-underline font-mono text-xs select-all"
+										href="mailto:diandraanursasyabandira@proton.me"
+										className="!text-white hover:!opacity-80 transition-opacity no-underline font-mono text-xs select-all min-h-[44px] inline-flex items-center"
 										style={{ color: "#ffffff" }}
 									>
 										diandraanursasyabandira@proton.me
@@ -660,7 +822,7 @@ export default function Navbar() {
 													rel="noreferrer"
 													title={social.label}
 													aria-label={social.label}
-													className="!text-white hover:!opacity-75 transition-all hover:scale-110 flex items-center justify-center"
+													className="!text-white hover:!opacity-75 transition-all hover:scale-110 min-w-[44px] min-h-[44px] flex items-center justify-center"
 													style={{ color: "#ffffff" }}
 												>
 													<Icon className="w-4 h-4 !text-white" />

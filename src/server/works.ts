@@ -16,6 +16,7 @@ export interface WorkRepo {
 	techStack: string[];
 	githubUrl: string;
 	liveUrl?: string | null;
+	image?: string | null;
 	updatedAt: string;
 }
 
@@ -192,6 +193,43 @@ export const DEFAULT_WORKS: WorkRepo[] = [
 		liveUrl: "https://untrustnova.github.io/novaweb",
 		updatedAt: "2026-07-22T12:52:30Z",
 	},
+	{
+		id: "vite-study-finance-dashboard",
+		name: "vite-study-finance-dashboard",
+		owner: "AndraZero121",
+		repoFullName: "AndraZero121/vite-study-finance-dashboard",
+		title: "vite-study-finance-dashboard",
+		jpTitle: "家計管理学習ダッシュボード",
+		description:
+			"My Source Code for helping beginners to know about Vite React.",
+		language: "JavaScript",
+		languageColor: "#f7df1e",
+		stars: 0,
+		forks: 0,
+		topics: ["finance", "financial-analysis", "vite"],
+		techStack: ["JavaScript", "React", "Vite", "CSS3", "HTML5"],
+		githubUrl: "https://github.com/AndraZero121/vite-study-finance-dashboard",
+		liveUrl: null,
+		updatedAt: "2026-12-04T02:20:00Z",
+	},
+	{
+		id: "az-chat-ai",
+		name: "az-chat-ai",
+		owner: "AndraZero121",
+		repoFullName: "AndraZero121/az-chat-ai",
+		title: "az-chat-ai",
+		jpTitle: "AIチャットアプリ",
+		description: "My first time using Next.js and making my first Chat AI.",
+		language: "CSS",
+		languageColor: "#663399",
+		stars: 1,
+		forks: 0,
+		topics: ["nextjs", "chat-ai", "javascript"],
+		techStack: ["Next.js", "JavaScript", "CSS3"],
+		githubUrl: "https://github.com/AndraZero121/az-chat-ai",
+		liveUrl: null,
+		updatedAt: "2026-12-04T02:20:59Z",
+	},
 ];
 
 const TOPIC_TO_STACK: Record<string, string[]> = {
@@ -205,6 +243,13 @@ const TOPIC_TO_STACK: Record<string, string[]> = {
 	motion: ["Motion"],
 	php: ["PHP"],
 	docker: ["Docker"],
+	css: ["CSS3"],
+	css3: ["CSS3"],
+	electron: ["Electron"],
+	elysia: ["Elysia.js"],
+	elysiajs: ["Elysia.js"],
+	drizzle: ["Drizzle"],
+	"drizzle-orm": ["Drizzle"],
 };
 
 const LANG_NORMALIZE: Record<string, string> = {

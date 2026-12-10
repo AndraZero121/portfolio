@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
 	siApache,
 	siArchlinux,
@@ -52,9 +53,15 @@ import type { Localized } from "./copy.ts";
 
 export type TechIcon = {
 	path: string;
+	src?: string;
+	monochrome?: boolean;
+	limeTint?: boolean;
 	onDark: string;
 	onLight: string;
 };
+
+const DRIZZLE_PATH =
+	"M6.5 18.8l3.9-6.8c.4-.7 1.3-.9 2-.5.7.4.9 1.3.5 2l-3.9 6.8c-.4.7-1.3.9-2 .5-.7-.4-.9-1.3-.5-2zm4.8-8.3l3.9-6.8c.4-.7 1.3-.9 2-.5.7.4.9 1.3.5 2l-3.9 6.8c-.4.7-1.3.9-2 .5-.7-.4-.9-1.3-.5-2zm7.4 0l3.9-6.8c.4-.7 1.3-.9 2-.5.7.4.9 1.3.5 2l-3.9 6.8c-.4.7-1.3.9-2 .5-.7-.4-.9-1.3-.5-2zm-4.8 8.3l3.9-6.8c.4-.7 1.3-.9 2-.5.7.4.9 1.3.5 2l-3.9 6.8c-.4.7-1.3.9-2 .5-.7-.4-.9-1.3-.5-2z";
 
 const ELYSIA_PATH =
 	"M12 2.2c-4.9 0-8.9 3.6-9.6 8.3-.2 1.3.7 2.5 2 2.5.9 0 1.7-.6 1.9-1.5.5-2.6 2.8-4.5 5.7-4.5 3.3 0 5.9 2.5 5.9 5.6 0 2.7-1.9 4.9-4.5 5.4-1 .2-1.7 1.1-1.6 2.1.2 1.1 1.2 1.8 2.3 1.6 4.7-.9 8.1-4.9 8.1-9.8C22.2 6.5 17.6 2.2 12 2.2zm0 6.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z";
@@ -95,7 +102,12 @@ const ICONS: Record<string, TechIcon> = {
 	React: { path: siReact.path, onDark: "#61DAFB", onLight: "#087EA4" },
 	"Next.js": { path: siNextdotjs.path, onDark: "#FFFFFF", onLight: "#111111" },
 	Rust: { path: siRust.path, onDark: "#EA8C55", onLight: "#B7410E" },
-	"Elysia.js": { path: ELYSIA_PATH, onDark: "#F472B6", onLight: "#BE185D" },
+	"Elysia.js": {
+		path: ELYSIA_PATH,
+		src: "/elysiajs.svg",
+		onDark: "#F472B6",
+		onLight: "#BE185D",
+	},
 	Vue: { path: siVuedotjs.path, onDark: "#42B883", onLight: "#1B8554" },
 	TanStack: { path: siTanstack.path, onDark: "#38BDF8", onLight: "#0369A1" },
 	"Express.js": {
@@ -105,9 +117,25 @@ const ICONS: Record<string, TechIcon> = {
 	},
 	HTML: { path: siHtml5.path, onDark: "#FF6A45", onLight: "#C83D17" },
 	HTML5: { path: siHtml5.path, onDark: "#FF6A45", onLight: "#C83D17" },
-	CSS: { path: siCss.path, onDark: "#A78BFA", onLight: "#663399" },
-	CSS3: { path: siCss.path, onDark: "#A78BFA", onLight: "#663399" },
-	Electron: { path: siElectron.path, onDark: "#9FEAF9", onLight: "#2C6B78" },
+	CSS: {
+		path: siCss.path,
+		src: "/css.svg",
+		onDark: "#A78BFA",
+		onLight: "#663399",
+	},
+	CSS3: {
+		path: siCss.path,
+		src: "/css.svg",
+		onDark: "#A78BFA",
+		onLight: "#663399",
+	},
+	Electron: {
+		path: siElectron.path,
+		src: "/electronjs.svg",
+		monochrome: true,
+		onDark: "#9FEAF9",
+		onLight: "#2C6B78",
+	},
 	"Node.js": { path: siNodedotjs.path, onDark: "#74C365", onLight: "#3E7A30" },
 	Bun: { path: siBun.path, onDark: "#FBF0DF", onLight: "#78350F" },
 	Composer: { path: siComposer.path, onDark: "#D69E73", onLight: "#7A4823" },
@@ -143,9 +171,15 @@ const ICONS: Record<string, TechIcon> = {
 	JWT: { path: siJsonwebtokens.path, onDark: "#EB6AFF", onLight: "#A21CAF" },
 	Apache: { path: siApache.path, onDark: "#F2575D", onLight: "#B91C22" },
 	Nginx: { path: siNginx.path, onDark: "#24C960", onLight: "#007A2E" },
-	"VS Code": { path: VSCODE_PATH, onDark: "#38BDF8", onLight: "#0066B8" },
+	"VS Code": {
+		path: VSCODE_PATH,
+		src: "/visual-studio-code.svg",
+		onDark: "#38BDF8",
+		onLight: "#0066B8",
+	},
 	Antigravity: {
 		path: ANTIGRAVITY_PATH,
+		src: "/google-antigravity.svg",
 		onDark: "#60A5FA",
 		onLight: "#1A73E8",
 	},
@@ -163,6 +197,20 @@ const ICONS: Record<string, TechIcon> = {
 	Supabase: { path: siSupabase.path, onDark: "#3FCF8E", onLight: "#0E8752" },
 	MongoDB: { path: siMongodb.path, onDark: "#58C959", onLight: "#2B7A2C" },
 	SQLite: { path: siSqlite.path, onDark: "#66B8E8", onLight: "#005882" },
+	Drizzle: {
+		path: DRIZZLE_PATH,
+		src: "/drizzle.svg",
+		limeTint: true,
+		onDark: "#C5F74F",
+		onLight: "#4D7C0F",
+	},
+	"Drizzle ORM": {
+		path: DRIZZLE_PATH,
+		src: "/drizzle.svg",
+		limeTint: true,
+		onDark: "#C5F74F",
+		onLight: "#4D7C0F",
+	},
 	Redis: { path: siRedis.path, onDark: "#FF5C52", onLight: "#C82319" },
 	"Arch Linux": {
 		path: siArchlinux.path,
@@ -272,3 +320,11 @@ export const STACK: StackCategory[] = [
 ];
 
 export const iconFor = (name: string): TechIcon | undefined => ICONS[name];
+
+export const iconCssVars = (icon?: TechIcon): CSSProperties | undefined =>
+	icon
+		? ({
+				"--brand-on-dark": icon.onDark,
+				"--brand-on-light": icon.onLight,
+			} as CSSProperties)
+		: undefined;

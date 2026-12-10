@@ -23,8 +23,178 @@ import {
 } from "motion/react";
 import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
 import { TextLoop } from "#/components/ui/text-loop";
+import type { Locale } from "#/content/copy.ts";
 import { EASE } from "#/lib/motion";
+import { getLocale } from "#/paraglide/runtime";
 import { getMusicTracksFn } from "#/server/music";
+
+interface MusicPlayerCopy {
+	openPanel: string;
+	closePanel: string;
+	audioUnavailable: string;
+	noTracks: string;
+	loadingAudio: string;
+	loadingShort: string;
+	failedToPlay: string;
+	playing: string;
+	paused: string;
+	prevTrack: string;
+	prevTrackTitle: string;
+	nextTrack: string;
+	nextTrackTitle: string;
+	playMusic: string;
+	pauseMusic: string;
+	retryAudio: string;
+	showPlaylist: string;
+	hidePlaylist: string;
+	openOnYoutube: string;
+	seekPosition: string;
+	seekValueText: (current: string, total: string) => string;
+	disableShuffle: string;
+	enableShuffle: string;
+	disableRepeat: string;
+	repeatTrack: string;
+	unmute: string;
+	mute: string;
+	volumeAudio: string;
+	playlistTitle: (count: number) => string;
+	scrollUp: string;
+	scrollDown: string;
+	idleLabel: string;
+}
+
+const MUSIC_COPY: Record<Locale, MusicPlayerCopy> = {
+	id: {
+		openPanel: "Buka panel musik",
+		closePanel: "Tutup panel musik",
+		audioUnavailable: "Audio tidak tersedia",
+		noTracks: "Tidak ada lagu",
+		loadingAudio: "Memuat audio...",
+		loadingShort: "Memuat...",
+		failedToPlay: "Gagal memutar lagu",
+		playing: "Sedang diputar",
+		paused: "Dijeda",
+		prevTrack: "Lagu sebelumnya",
+		prevTrackTitle: "Lagu sebelumnya (Shift + ←)",
+		nextTrack: "Lagu berikutnya",
+		nextTrackTitle: "Lagu berikutnya (Shift + →)",
+		playMusic: "Putar musik",
+		pauseMusic: "Jeda musik",
+		retryAudio: "Coba muat ulang audio",
+		showPlaylist: "Tampilkan daftar lagu",
+		hidePlaylist: "Sembunyikan daftar lagu",
+		openOnYoutube: "Buka lagu di YouTube",
+		seekPosition: "Posisi pemutaran musik",
+		seekValueText: (current, total) => `${current} dari ${total}`,
+		disableShuffle: "Matikan acak lagu",
+		enableShuffle: "Nyalakan acak lagu",
+		disableRepeat: "Matikan ulang lagu",
+		repeatTrack: "Ulangi lagu ini",
+		unmute: "Nyalakan suara",
+		mute: "Bisukan suara",
+		volumeAudio: "Volume audio",
+		playlistTitle: (count) => `DAFTAR PUTAR (${count})`,
+		scrollUp: "Scroll daftar lagu ke atas",
+		scrollDown: "Scroll daftar lagu ke bawah",
+		idleLabel: "Putar",
+	},
+	en: {
+		openPanel: "Open music panel",
+		closePanel: "Close music panel",
+		audioUnavailable: "Audio unavailable",
+		noTracks: "No tracks",
+		loadingAudio: "Loading audio...",
+		loadingShort: "Loading...",
+		failedToPlay: "Failed to play track",
+		playing: "Now playing",
+		paused: "Paused",
+		prevTrack: "Previous track",
+		prevTrackTitle: "Previous track (Shift + ←)",
+		nextTrack: "Next track",
+		nextTrackTitle: "Next track (Shift + →)",
+		playMusic: "Play music",
+		pauseMusic: "Pause music",
+		retryAudio: "Retry loading audio",
+		showPlaylist: "Show playlist",
+		hidePlaylist: "Hide playlist",
+		openOnYoutube: "Open song on YouTube",
+		seekPosition: "Music playback position",
+		seekValueText: (current, total) => `${current} of ${total}`,
+		disableShuffle: "Disable shuffle",
+		enableShuffle: "Enable shuffle",
+		disableRepeat: "Disable repeat",
+		repeatTrack: "Repeat this track",
+		unmute: "Unmute audio",
+		mute: "Mute audio",
+		volumeAudio: "Audio volume",
+		playlistTitle: (count) => `PLAYLIST (${count})`,
+		scrollUp: "Scroll playlist up",
+		scrollDown: "Scroll playlist down",
+		idleLabel: "Music",
+	},
+	ja: {
+		openPanel: "音楽パネルを開く",
+		closePanel: "音楽パネルを閉じる",
+		audioUnavailable: "音声を利用できません",
+		noTracks: "曲がありません",
+		loadingAudio: "音声を読み込み中...",
+		loadingShort: "読み込み中...",
+		failedToPlay: "再生に失敗しました",
+		playing: "再生中",
+		paused: "一時停止中",
+		prevTrack: "前の曲",
+		prevTrackTitle: "前の曲 (Shift + ←)",
+		nextTrack: "次の曲",
+		nextTrackTitle: "次の曲 (Shift + →)",
+		playMusic: "再生",
+		pauseMusic: "一時停止",
+		retryAudio: "音声を再読み込み",
+		showPlaylist: "プレイリストを表示",
+		hidePlaylist: "プレイリストを隠す",
+		openOnYoutube: "YouTubeで開く",
+		seekPosition: "再生位置",
+		seekValueText: (current, total) => `${current} / ${total}`,
+		disableShuffle: "シャッフルをオフ",
+		enableShuffle: "シャッフルをオン",
+		disableRepeat: "リピートをオフ",
+		repeatTrack: "この曲をリピート",
+		unmute: "ミュート解除",
+		mute: "ミュート",
+		volumeAudio: "音量",
+		playlistTitle: (count) => `プレイリスト (${count})`,
+		scrollUp: "プレイリストを上にスクロール",
+		scrollDown: "プレイリストを下にスクロール",
+		idleLabel: "音楽",
+	},
+};
+
+function getMusicCopy(): MusicPlayerCopy {
+	try {
+		const locale = getLocale() as Locale;
+		return MUSIC_COPY[locale] ?? MUSIC_COPY.en;
+	} catch {
+		return MUSIC_COPY.en;
+	}
+}
+
+const COMPACT_WAVE_BARS = [0, 1, 2, 3, 4] as const;
+const HOVER_WAVE_BARS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
+
+function WaveBars({ count, playing }: { count: 5 | 8; playing: boolean }) {
+	const bars = count === 8 ? HOVER_WAVE_BARS : COMPACT_WAVE_BARS;
+	return (
+		<span
+			className={`island-bars${count === 8 ? " is-wide" : ""}${
+				playing ? "" : " is-paused"
+			}`}
+			aria-hidden="true"
+		>
+			{bars.map((bar) => (
+				<i key={bar} />
+			))}
+		</span>
+	);
+}
 
 export interface Track {
 	id: string;
@@ -301,12 +471,15 @@ export default function HeroMusicPlayer() {
 	const [apiAttempt, setApiAttempt] = useState(0);
 	const [playerError, setPlayerError] = useState(false);
 	const [expanded, setExpanded] = useState(false);
+	const [isHovered, setIsHovered] = useState(false);
+	const [isFocusVisible, setIsFocusVisible] = useState(false);
 	const [showPlaylist, setShowPlaylist] = useState(false);
 	const [failedThumbId, setFailedThumbId] = useState<string | null>(null);
 	const [coverPalette, setCoverPalette] = useState<CoverPalette>(() =>
 		getCoverPalette(PLAYLIST[0].id),
 	);
 	const [menuOpen, setMenuOpen] = useState(false);
+	const copy = getMusicCopy();
 
 	const islandRef = useRef<HTMLDivElement>(null);
 	const pillRef = useRef<HTMLButtonElement>(null);
@@ -562,6 +735,8 @@ export default function HeroMusicPlayer() {
 	const closePreview = useCallback((restoreFocus = false) => {
 		setExpanded(false);
 		setShowPlaylist(false);
+		setIsHovered(false);
+		setIsFocusVisible(false);
 		if (restoreFocus) {
 			requestAnimationFrame(() => pillRef.current?.focus());
 		}
@@ -865,6 +1040,45 @@ export default function HeroMusicPlayer() {
 		}
 	};
 
+	const isBarExpanded = !expanded && (isHovered || isFocusVisible);
+	const islandState = expanded
+		? "expanded"
+		: isBarExpanded
+			? "bar"
+			: isPlaying
+				? "mini"
+				: "compact";
+
+	const handleIslandPointerEnter = (
+		event: React.PointerEvent<HTMLDivElement>,
+	) => {
+		if (event.pointerType === "mouse" || event.pointerType === "pen") {
+			setIsHovered(true);
+		}
+	};
+
+	const handleIslandPointerLeave = (
+		event: React.PointerEvent<HTMLDivElement>,
+	) => {
+		if (event.pointerType === "mouse" || event.pointerType === "pen") {
+			setIsHovered(false);
+		}
+	};
+
+	const handleIslandFocus = (event: React.FocusEvent<HTMLDivElement>) => {
+		try {
+			if (event.target.matches(":focus-visible")) {
+				setIsFocusVisible(true);
+			}
+		} catch {}
+	};
+
+	const handleIslandBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+		if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+			setIsFocusVisible(false);
+		}
+	};
+
 	const morphTransition = reduce
 		? { duration: 0 }
 		: ({
@@ -897,14 +1111,27 @@ export default function HeroMusicPlayer() {
 		</motion.span>
 	);
 
+	const barStatusLabel = apiFailed
+		? copy.audioUnavailable
+		: tracks.length === 0
+			? copy.noTracks
+			: !isApiReady
+				? copy.loadingShort
+				: copy.idleLabel;
+
 	return (
-		<div className="island-anchor" hidden={menuOpen}>
+		<div className="island-anchor" data-expanded={expanded} hidden={menuOpen}>
 			<LayoutGroup id={instanceId}>
 				<motion.div
 					layout
 					className="island"
 					data-expanded={expanded}
+					data-state={islandState}
 					ref={islandRef}
+					onPointerEnter={handleIslandPointerEnter}
+					onPointerLeave={handleIslandPointerLeave}
+					onFocus={handleIslandFocus}
+					onBlur={handleIslandBlur}
 					style={
 						{
 							"--island-c1": palette[0],
@@ -937,7 +1164,7 @@ export default function HeroMusicPlayer() {
 							<motion.div
 								key="bar"
 								layout="position"
-								className="island-bar"
+								className={`island-bar is-${islandState}`}
 								initial={
 									reduce
 										? false
@@ -951,83 +1178,118 @@ export default function HeroMusicPlayer() {
 								}
 								transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
 							>
-								<button
-									type="button"
-									className="island-open"
-									ref={pillRef}
-									aria-expanded={expanded}
-									aria-label="Buka panel musik"
-									onClick={handleOpenClick}
-								>
-									{renderAvatar(false)}
-									<span className="island-title">
-										{apiFailed ? (
-											"Audio tidak tersedia"
-										) : tracks.length === 0 ? (
-											"Tidak ada lagu"
-										) : !isApiReady ? (
-											"Memuat audio..."
-										) : (
-											<TextLoop
-												activeIndex={currentIndex}
-												trigger={false}
-												mode="popLayout"
-												variants={TRACK_SLIDE_LEFT_VARIANTS}
-												transition={{ duration: reduce ? 0 : 0.32, ease: EASE }}
-												className="block w-full overflow-hidden"
-											>
-												{tracks.map((track) => (
-													<span key={track.id} className="block truncate">
-														{renderTextWithJa(track.title)}
-													</span>
-												))}
-											</TextLoop>
-										)}
-									</span>
-									{isPlaying && (
-										<span className="island-bars" aria-hidden="true">
-											<i />
-											<i />
-											<i />
-										</span>
-									)}
-								</button>
+								{isBarExpanded ? (
+									<>
+										<button
+											type="button"
+											className="island-open"
+											ref={pillRef}
+											aria-expanded={expanded}
+											aria-label={copy.openPanel}
+											onClick={handleOpenClick}
+										>
+											{renderAvatar(false)}
+											<span className="island-title">
+												{apiFailed ? (
+													copy.audioUnavailable
+												) : tracks.length === 0 ? (
+													copy.noTracks
+												) : !isApiReady ? (
+													copy.loadingAudio
+												) : (
+													<TextLoop
+														activeIndex={currentIndex}
+														trigger={false}
+														mode="popLayout"
+														variants={TRACK_SLIDE_LEFT_VARIANTS}
+														transition={{
+															duration: reduce ? 0 : 0.32,
+															ease: EASE,
+														}}
+														className="block w-full overflow-hidden"
+													>
+														{tracks.map((track) => (
+															<span key={track.id} className="block truncate">
+																{renderTextWithJa(track.title)}
+															</span>
+														))}
+													</TextLoop>
+												)}
+											</span>
+											<WaveBars count={8} playing={isPlaying} />
+										</button>
 
-								<div className="island-bar-actions">
+										<div className="island-bar-actions">
+											<button
+												type="button"
+												className="island-mini-btn"
+												aria-label={copy.prevTrack}
+												title={copy.prevTrackTitle}
+												onClick={handlePrev}
+												disabled={apiUnavailable}
+											>
+												<SkipBack size={13} fill="currentColor" />
+											</button>
+											<button
+												type="button"
+												className="island-play"
+												aria-label={
+													isPlaying ? copy.pauseMusic : copy.playMusic
+												}
+												onClick={togglePlay}
+												disabled={apiUnavailable}
+											>
+												{isPlaying ? (
+													<Pause size={15} fill="currentColor" />
+												) : (
+													<Play size={15} fill="currentColor" />
+												)}
+											</button>
+											<button
+												type="button"
+												className="island-mini-btn"
+												aria-label={copy.nextTrack}
+												title={copy.nextTrackTitle}
+												onClick={handleNext}
+												disabled={apiUnavailable}
+											>
+												<SkipForward size={13} fill="currentColor" />
+											</button>
+										</div>
+									</>
+								) : isPlaying ? (
 									<button
 										type="button"
-										className="island-mini-btn"
-										aria-label="Lagu sebelumnya"
-										title="Lagu sebelumnya (Shift + ←)"
-										onClick={handlePrev}
-										disabled={apiUnavailable}
+										className="island-open is-mini"
+										ref={pillRef}
+										aria-expanded={expanded}
+										aria-label={copy.openPanel}
+										onClick={handleOpenClick}
 									>
-										<SkipBack size={13} fill="currentColor" />
+										<WaveBars count={5} playing={true} />
 									</button>
+								) : (
 									<button
 										type="button"
-										className="island-play"
-										aria-label={isPlaying ? "Jeda musik" : "Putar musik"}
-										onClick={togglePlay}
-										disabled={apiUnavailable}
+										className="island-open is-compact"
+										ref={pillRef}
+										aria-expanded={expanded}
+										aria-label={copy.openPanel}
+										onClick={handleOpenClick}
 									>
-										{isPlaying ? (
-											<Pause size={15} fill="currentColor" />
-										) : (
-											<Play size={15} fill="currentColor" />
-										)}
+										<span className="island-compact-icon" aria-hidden="true">
+											{audioFailed || !isApiReady ? (
+												<Music size={12} />
+											) : (
+												<Play size={11} fill="currentColor" />
+											)}
+										</span>
+										<span className="island-compact-label">
+											{barStatusLabel}
+										</span>
+										<WaveBars count={5} playing={false} />
 									</button>
-									<button
-										type="button"
-										className="island-mini-btn"
-										aria-label="Lagu berikutnya"
-										title="Lagu berikutnya (Shift + →)"
-										onClick={handleNext}
-										disabled={apiUnavailable}
-									>
-										<SkipForward size={13} fill="currentColor" />
-									</button>
-								</div>
+								)}
 							</motion.div>
 						) : (
 							<motion.div
@@ -1074,14 +1336,14 @@ export default function HeroMusicPlayer() {
 											</span>
 											<span className="island-source-state">
 												{apiFailed
-													? "Audio tidak tersedia"
+													? copy.audioUnavailable
 													: playerError
-														? "Gagal memutar lagu"
+														? copy.failedToPlay
 														: !isApiReady
-															? "Memuat..."
+															? copy.loadingShort
 															: isPlaying
-																? "Sedang diputar"
-																: "Dijeda"}
+																? copy.playing
+																: copy.paused}
 											</span>
 										</div>
 
@@ -1090,8 +1352,8 @@ export default function HeroMusicPlayer() {
 												<button
 													className="island-top-btn"
 													type="button"
-													aria-label="Coba muat ulang audio"
-													title="Coba muat ulang audio"
+													aria-label={copy.retryAudio}
+													title={copy.retryAudio}
 													onClick={retryAudio}
 												>
 													<RotateCw size={15} />
@@ -1103,9 +1365,7 @@ export default function HeroMusicPlayer() {
 												aria-expanded={showPlaylist}
 												aria-pressed={showPlaylist}
 												aria-label={
-													showPlaylist
-														? "Sembunyikan daftar lagu"
-														: "Tampilkan daftar lagu"
+													showPlaylist ? copy.hidePlaylist : copy.showPlaylist
 												}
 												onClick={() => setShowPlaylist((value) => !value)}
 											>
@@ -1114,7 +1374,7 @@ export default function HeroMusicPlayer() {
 											<button
 												type="button"
 												className="island-top-btn"
-												aria-label="Tutup panel musik"
+												aria-label={copy.closePanel}
 												onClick={() => closePreview(true)}
 											>
 												<X size={16} />
@@ -1169,7 +1429,7 @@ export default function HeroMusicPlayer() {
 											href={`https://www.youtube.com/watch?v=${currentTrack.id}`}
 											target="_blank"
 											rel="noopener noreferrer"
-											aria-label="Buka lagu di YouTube"
+											aria-label={copy.openOnYoutube}
 										>
 											<ExternalLink size={15} />
 										</a>
@@ -1183,8 +1443,11 @@ export default function HeroMusicPlayer() {
 											max={duration || 100}
 											step={0.1}
 											value={currentTime}
-											aria-label="Posisi pemutaran musik"
-											aria-valuetext={`${formatTime(currentTime)} dari ${formatTime(duration)}`}
+											aria-label={copy.seekPosition}
+											aria-valuetext={copy.seekValueText(
+												formatTime(currentTime),
+												formatTime(duration),
+											)}
 											disabled={apiUnavailable}
 											onPointerDown={startSeek}
 											onMouseDown={startSeek}
@@ -1248,7 +1511,7 @@ export default function HeroMusicPlayer() {
 										<div className="mono island-times">
 											<span>{formatTime(currentTime)}</span>
 											<span>
-												{isBuffering ? "Memuat..." : formatTime(duration)}
+												{isBuffering ? copy.loadingShort : formatTime(duration)}
 											</span>
 										</div>
 									</div>
@@ -1257,7 +1520,7 @@ export default function HeroMusicPlayer() {
 										<button
 											type="button"
 											aria-label={
-												isShuffle ? "Matikan acak lagu" : "Nyalakan acak lagu"
+												isShuffle ? copy.disableShuffle : copy.enableShuffle
 											}
 											aria-pressed={isShuffle}
 											disabled={apiUnavailable}
@@ -1267,8 +1530,8 @@ export default function HeroMusicPlayer() {
 										</button>
 										<button
 											type="button"
-											aria-label="Lagu sebelumnya"
-											title="Lagu sebelumnya (Shift + ←)"
+											aria-label={copy.prevTrack}
+											title={copy.prevTrackTitle}
 											disabled={apiUnavailable}
 											onClick={handlePrev}
 										>
@@ -1277,7 +1540,7 @@ export default function HeroMusicPlayer() {
 										<button
 											type="button"
 											className="island-control-main"
-											aria-label={isPlaying ? "Jeda musik" : "Putar musik"}
+											aria-label={isPlaying ? copy.pauseMusic : copy.playMusic}
 											onClick={togglePlay}
 											disabled={apiUnavailable}
 										>
@@ -1289,8 +1552,8 @@ export default function HeroMusicPlayer() {
 										</button>
 										<button
 											type="button"
-											aria-label="Lagu berikutnya"
-											title="Lagu berikutnya (Shift + →)"
+											aria-label={copy.nextTrack}
+											title={copy.nextTrackTitle}
 											disabled={apiUnavailable}
 											onClick={handleNext}
 										>
@@ -1299,7 +1562,7 @@ export default function HeroMusicPlayer() {
 										<button
 											type="button"
 											aria-label={
-												isLoop ? "Matikan ulang lagu" : "Ulangi lagu ini"
+												isLoop ? copy.disableRepeat : copy.repeatTrack
 											}
 											aria-pressed={isLoop}
 											disabled={apiUnavailable}
@@ -1330,9 +1593,7 @@ export default function HeroMusicPlayer() {
 												<div className="island-volume">
 													<button
 														type="button"
-														aria-label={
-															isMuted ? "Nyalakan suara" : "Bisukan suara"
-														}
+														aria-label={isMuted ? copy.unmute : copy.mute}
 														disabled={apiUnavailable}
 														onClick={toggleMute}
 													>
@@ -1348,7 +1609,7 @@ export default function HeroMusicPlayer() {
 														max={100}
 														value={isMuted ? 0 : volume}
 														onChange={handleVolumeChange}
-														aria-label="Volume audio"
+														aria-label={copy.volumeAudio}
 														aria-valuetext={`${isMuted ? 0 : volume}%`}
 														disabled={apiUnavailable}
 													/>
@@ -1363,6 +1624,7 @@ export default function HeroMusicPlayer() {
 													playlistScrollRef={playlistScrollRef}
 													scrollPlaylist={scrollPlaylist}
 													disabled={apiUnavailable}
+													copy={copy}
 												/>
 											</motion.div>
 										)}
@@ -1385,6 +1647,7 @@ interface PlaylistDrawerProps {
 	playlistScrollRef: React.RefObject<HTMLDivElement | null>;
 	scrollPlaylist: (dir: "up" | "down") => void;
 	disabled: boolean;
+	copy: MusicPlayerCopy;
 }
 
 const PlaylistDrawer = memo(function PlaylistDrawer({
@@ -1395,6 +1658,7 @@ const PlaylistDrawer = memo(function PlaylistDrawer({
 	playlistScrollRef,
 	scrollPlaylist,
 	disabled,
+	copy,
 }: PlaylistDrawerProps) {
 	const trackRef = useRef<HTMLDivElement>(null);
 	const [scrollState, setScrollState] = useState({
@@ -1475,11 +1739,11 @@ const PlaylistDrawer = memo(function PlaylistDrawer({
 	return (
 		<div className="island-playlist">
 			<div className="island-playlist-head mono">
-				<span>DAFTAR PUTAR ({tracks.length})</span>
+				<span>{copy.playlistTitle(tracks.length)}</span>
 				<div>
 					<button
 						type="button"
-						aria-label="Scroll daftar lagu ke atas"
+						aria-label={copy.scrollUp}
 						disabled={disabled}
 						onClick={() => scrollPlaylist("up")}
 					>
@@ -1487,7 +1751,7 @@ const PlaylistDrawer = memo(function PlaylistDrawer({
 					</button>
 					<button
 						type="button"
-						aria-label="Scroll daftar lagu ke bawah"
+						aria-label={copy.scrollDown}
 						disabled={disabled}
 						onClick={() => scrollPlaylist("down")}
 					>
@@ -1518,11 +1782,7 @@ const PlaylistDrawer = memo(function PlaylistDrawer({
 									<span>{renderTextWithJa(track.artist)}</span>
 								</span>
 								{isCurrent && isPlaying && (
-									<span className="island-bars" aria-hidden="true">
-										<i />
-										<i />
-										<i />
-									</span>
+									<WaveBars count={5} playing={true} />
 								)}
 							</button>
 						);

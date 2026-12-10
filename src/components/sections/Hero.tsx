@@ -1,12 +1,16 @@
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef } from "react";
 import DynamicIslandPlayer from "#/components/DynamicIslandPlayer";
 import Enso from "#/components/motion/Enso";
 import Hanko from "#/components/motion/Hanko";
 import RichText from "#/components/RichText";
+import { TextScramble } from "#/components/ui/text-scramble";
 import { copyFor, type Locale } from "#/content/copy.ts";
 import { EASE } from "#/lib/motion";
 import { getLocale } from "#/paraglide/runtime";
+
+const ROLE_ALT_PHRASE =
+	"Just enjoy your passion, and be happy with what you have right now.";
 
 const TILE_CENTERS = [
 	[40, -20],
@@ -39,6 +43,10 @@ export default function Hero() {
 	const copy = copyFor(locale);
 	const reduce = useReducedMotion();
 	const progressRef = useRef<HTMLDivElement>(null);
+	const rolePhrases = useMemo(
+		() => [copy.role, ROLE_ALT_PHRASE] as const,
+		[copy.role],
+	);
 
 	useEffect(() => {
 		const update = () => {
@@ -106,7 +114,13 @@ export default function Hero() {
 										ease: EASE,
 									}}
 								>
-									{char}
+									<span
+										className="ch-glyph"
+										data-char={char}
+										style={{ "--gi": index } as CSSProperties}
+									>
+										{char}
+									</span>
 								</motion.span>
 							</span>
 						))}
@@ -123,7 +137,7 @@ export default function Hero() {
 					<span className="k" lang="ja">
 						アンドラ
 					</span>
-					<span className="r">{copy.role}</span>
+					<TextScramble className="r" phrases={rolePhrases} />
 				</motion.div>
 
 				<div className="foot">
@@ -203,7 +217,7 @@ export default function Hero() {
 											Web Developer (Backend)
 											<i lang="ja">ウェブ開発者（バックエンド）</i>
 										</div>
-										<div className="url">andrazero121.vercel.app</div>
+										<div className="url">andrazero121.my.id</div>
 									</div>
 									<div className="hk2" aria-hidden="true">
 										零

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import CustomScrollbar from "#/components/CustomScrollbar";
 import Navbar from "#/components/Navbar";
 import NotFoundPage from "#/components/NotFoundPage";
+import PageLoader from "#/components/PageLoader";
 import { getLocale } from "#/paraglide/runtime";
 
 import appCss from "../styles.css?url";
@@ -73,7 +74,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body className="min-h-screen flex flex-col bg-paper text-ink antialiased">
+				<noscript>
+					<style>{`#urakata-loader{display:none!important}`}</style>
+				</noscript>
 				<MotionConfig reducedMotion="user">
+					<PageLoader />
 					<ReactLenis
 						root
 						options={{
