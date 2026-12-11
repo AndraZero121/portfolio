@@ -136,21 +136,58 @@ const ANIME_MANGA_SHELF: ReadonlyArray<ShelfItem> = [
 		},
 		image: "/maigoninatta.jpg",
 	},
+	{
+		id: "mijuku-na-futari",
+		kind: "Manga",
+		title: {
+			id: "Mijuku na Futari de Gozaimasu ga",
+			en: "We May Be an Inexperienced Couple, but...",
+			ja: "未熟なふたりでございますが",
+		},
+		description: {
+			id: "Komedi romansa hangat karya Ren Kawahara tentang Ikuma dan Sumika, sahabat masa kecil yang baru menikah namun masih sama-sama canggung menjalani kehidupan rumah tangga.",
+			en: "A warm romantic comedy by Ren Kawahara following childhood friends Ikuma and Sumika as clumsy newlyweds learning to bridge the gap from best friends to husband and wife.",
+			ja: "幼なじみ同士で結婚したイクマとスミカが、純粋で初々しい距離感のまま新婚生活に向き合っていくカワハラ恋によるハートフル・ラブコメ作品です。",
+		},
+		image: "/mijukunafutari.jpg",
+	},
+	{
+		id: "umayome",
+		kind: "Manga",
+		title: {
+			id: "Umayome (Uma × Tore Kekkon Seikatsu Goudou)",
+			en: "UmaYome: Horse & Trainer Wedded Life Anthology",
+			ja: "ウマ嫁 ウマ×トレ結婚生活合同",
+		},
+		description: {
+			id: "Antologi manga doujin bertema slice-of-life pascamenikah antara para karakter Umamusume dan Trainer, menghadirkan cerita keseharian rumah tangga yang hangat dan ringan.",
+			en: "A collaborative Umamusume fan anthology spotlighting warm, lighthearted slice-of-life married scenarios between Trainers and their Umamusume partners.",
+			ja: "『ウマ娘 プリティーダービー』のウマ娘とトレーナーの結婚生活をテーマに、多彩な作家陣が描く日常・ほのぼのアンソロジー作品です。",
+		},
+		image: "/umayome.jpg",
+	},
 ];
 
 interface AboutExtraCopy {
 	interestsTitle: string;
+	interestsKanji: string;
 	interestsLead: string;
 	interests: ReadonlyArray<{
 		key: "music" | "singing" | "anime" | "manga" | "games";
 		label: string;
 	}>;
 	shelfTitle: string;
+	shelfKanji: string;
 	shelfPrev: string;
 	shelfNext: string;
 	shelfSlideLabel: (index: number) => string;
 	lastEventLabel: string;
+	rigTitle: string;
+	rigKanji: string;
+	rigPrinciple: string;
+	rigItems: ReadonlyArray<{ label: string; value: string }>;
 	liveTitle: string;
+	liveKanji: string;
 	steamTitle: string;
 	steamLoading: string;
 	steamError: string;
@@ -180,6 +217,7 @@ interface AboutExtraCopy {
 const ABOUT_EXTRA: Record<Locale, AboutExtraCopy> = {
 	id: {
 		interestsTitle: "Di Luar Coding",
+		interestsKanji: "趣味",
 		interestsLead:
 			"Saat tidak berkutat dengan server dan terminal, aku menyukai musik, menyanyi, menonton anime, membaca manga, serta bermain game.",
 		interests: [
@@ -189,12 +227,32 @@ const ABOUT_EXTRA: Record<Locale, AboutExtraCopy> = {
 			{ key: "manga", label: "Manga" },
 			{ key: "games", label: "Game" },
 		],
-		shelfTitle: "Anime dan Manga yang Kubaca",
+		shelfTitle: "Anime Dan Manga Yang Kusukai",
+		shelfKanji: "鑑賞記録",
 		shelfPrev: "Cover sebelumnya",
 		shelfNext: "Cover berikutnya",
 		shelfSlideLabel: (index) => `Pilih slot cover ${index}`,
 		lastEventLabel: "Last Event",
+		rigTitle: "Setup & Prinsip Kerja",
+		rigKanji: "環境と方針",
+		rigPrinciple:
+			"Prinsip kerja: arsitektur bersih, kontrak API yang konsisten, serta automasi CLI dan container yang terukur.",
+		rigItems: [
+			{
+				label: "Sistem Harian",
+				value: "Arch Linux · Hyprland (Caelestia Shell)",
+			},
+			{
+				label: "Perangkat",
+				value: "ThinkPad X270 (i5-7300U) & PC (i3-8100 / RX 550)",
+			},
+			{
+				label: "Fokus Utama",
+				value: "Backend APIs (Go, TS, Rust, Laravel) & Docker",
+			},
+		],
 		liveTitle: "Aktivitas Steam & Discord",
+		liveKanji: "外部連携",
 		steamTitle: "Steam",
 		steamLoading: "Memuat data Steam...",
 		steamError: "Data profil Steam tidak tersedia saat ini.",
@@ -223,6 +281,7 @@ const ABOUT_EXTRA: Record<Locale, AboutExtraCopy> = {
 	},
 	en: {
 		interestsTitle: "Off the Clock",
+		interestsKanji: "趣味",
 		interestsLead:
 			"Outside of backend work and terminals, I enjoy music, singing, watching anime, reading manga, and playing games.",
 		interests: [
@@ -232,12 +291,32 @@ const ABOUT_EXTRA: Record<Locale, AboutExtraCopy> = {
 			{ key: "manga", label: "Manga" },
 			{ key: "games", label: "Games" },
 		],
-		shelfTitle: "Anime and Manga I Read",
+		shelfTitle: "Anime & Manga I Enjoy",
+		shelfKanji: "鑑賞記録",
 		shelfPrev: "Previous cover",
 		shelfNext: "Next cover",
 		shelfSlideLabel: (index) => `Select cover slot ${index}`,
 		lastEventLabel: "Last Event",
+		rigTitle: "Daily Rig & Craft",
+		rigKanji: "環境と方針",
+		rigPrinciple:
+			"Engineering principle: clean architecture, predictable API contracts, and measurable CLI and container automation.",
+		rigItems: [
+			{
+				label: "Daily OS",
+				value: "Arch Linux · Hyprland (Caelestia Shell)",
+			},
+			{
+				label: "Hardware",
+				value: "ThinkPad X270 (i5-7300U) & PC (i3-8100 / RX 550)",
+			},
+			{
+				label: "Core Craft",
+				value: "Backend APIs (Go, TS, Rust, Laravel) & Docker",
+			},
+		],
 		liveTitle: "Steam & Discord Activity",
+		liveKanji: "外部連携",
 		steamTitle: "Steam",
 		steamLoading: "Loading Steam profile...",
 		steamError: "Steam profile data is currently unavailable.",
@@ -266,6 +345,7 @@ const ABOUT_EXTRA: Record<Locale, AboutExtraCopy> = {
 	},
 	ja: {
 		interestsTitle: "趣味・関心",
+		interestsKanji: "趣味",
 		interestsLead:
 			"開発やサーバー作業の合間には、音楽や歌うこと、アニメ鑑賞、マンガ、ゲームを楽しんでいます。",
 		interests: [
@@ -275,12 +355,32 @@ const ABOUT_EXTRA: Record<Locale, AboutExtraCopy> = {
 			{ key: "manga", label: "マンガ" },
 			{ key: "games", label: "ゲーム" },
 		],
-		shelfTitle: "視聴・購読中のアニメとマンガ",
+		shelfTitle: "好きなアニメとマンガ",
+		shelfKanji: "鑑賞記録",
 		shelfPrev: "前のカバー",
 		shelfNext: "次のカバー",
 		shelfSlideLabel: (index) => `カバー枠 ${index} を選択`,
 		lastEventLabel: "Last Event",
+		rigTitle: "作業環境と設計方針",
+		rigKanji: "環境と方針",
+		rigPrinciple:
+			"制作方針：簡潔なシステム構造、明快なAPI契約、再現性の高いCLI・コンテナ自動化を重視しています。",
+		rigItems: [
+			{
+				label: "メインOS",
+				value: "Arch Linux · Hyprland (Caelestia Shell)",
+			},
+			{
+				label: "使用機材",
+				value: "ThinkPad X270 (i5-7300U) & PC (i3-8100 / RX 550)",
+			},
+			{
+				label: "専門領域",
+				value: "Backend API (Go・TS・Rust・Laravel) & Docker",
+			},
+		],
 		liveTitle: "Steam・Discord ステータス",
+		liveKanji: "外部連携",
 		steamTitle: "Steam",
 		steamLoading: "Steamデータを読み込み中...",
 		steamError: "Steamプロフィールを取得できませんでした。",
@@ -504,6 +604,9 @@ export default function About() {
 						<div className="ab-interests">
 							<div className="ab-box-head mono">
 								<span>{extra.interestsTitle}</span>
+								<span className="ab-box-jp" lang="ja" aria-hidden="true">
+									{extra.interestsKanji}
+								</span>
 							</div>
 							<p className="ab-interests-lead">{extra.interestsLead}</p>
 							<ul className="ab-hobby-list">
@@ -519,7 +622,12 @@ export default function About() {
 						<div className="ab-shelf-card">
 							<div className="ab-shelf-head">
 								<div className="ab-box-head mono">
-									<span>{extra.shelfTitle}</span>
+									<span>
+										{extra.shelfTitle}{" "}
+										<span className="ab-box-jp" lang="ja" aria-hidden="true">
+											· {extra.shelfKanji}
+										</span>
+									</span>
 									<span>
 										{pad(shelfIndex + 1)} / {pad(ANIME_MANGA_SHELF.length)}
 									</span>
@@ -724,9 +832,30 @@ export default function About() {
 							</a>
 						</div>
 
+						<div className="ab-rig">
+							<div className="ab-box-head mono">
+								<span>{extra.rigTitle}</span>
+								<span className="ab-box-jp" lang="ja" aria-hidden="true">
+									{extra.rigKanji}
+								</span>
+							</div>
+							<p className="ab-rig-principle">{extra.rigPrinciple}</p>
+							<dl className="ab-rig-grid">
+								{extra.rigItems.map((item) => (
+									<div key={item.label} className="ab-rig-cell">
+										<dt className="mono">{item.label}</dt>
+										<dd>{item.value}</dd>
+									</div>
+								))}
+							</dl>
+						</div>
+
 						<div className="ab-live-wrap">
 							<div className="ab-box-head mono">
 								<span>{extra.liveTitle}</span>
+								<span className="ab-box-jp" lang="ja" aria-hidden="true">
+									{extra.liveKanji}
+								</span>
 							</div>
 
 							<div className="ab-live">

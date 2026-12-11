@@ -1,9 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { asc, eq } from "drizzle-orm";
-import {
-	PLAYLIST as DEFAULT_PLAYLIST,
-	type Track,
-} from "#/components/HeroMusicPlayer";
+import { PLAYLIST as DEFAULT_PLAYLIST, type Track } from "#/content/playlist";
 import { getDb } from "#/db/index";
 import { musicTracks } from "#/db/schema";
 
@@ -26,12 +23,28 @@ export const getMusicTracksFn = createServerFn({ method: "GET" }).handler(
 				return DEFAULT_PLAYLIST;
 			}
 
-			return rows.map((r) => ({
-				id: r.youtubeId,
-				title: r.title,
-				artist: r.artist,
-				jp: r.jp || undefined,
-			}));
+			const dbById = new Map<string, Track>();
+			for (const row of rows) {
+				dbById.set(row.youtubeId, {
+					id: row.youtubeId,
+					title: row.title,
+					artist: row.artist,
+					jp: row.jp || undefined,
+				});
+			}
+
+			const defaultIds = new Set(DEFAULT_PLAYLIST.map((t) => t.id));
+			const merged = DEFAULT_PLAYLIST.map(
+				(track) => dbById.get(track.id) ?? track,
+			);
+			for (const row of rows) {
+				if (!defaultIds.has(row.youtubeId)) {
+					const extra = dbById.get(row.youtubeId);
+					if (extra) merged.push(extra);
+				}
+			}
+
+			return merged;
 		} catch (err) {
 			// Fallback graceful jika database belum dikonfigurasi atau offline
 			console.warn("Database music tracks fallback to local playlist:", err);

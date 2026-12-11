@@ -76,11 +76,13 @@ export const DEFAULT_WORKS: WorkRepo[] = [
 			"TanStack",
 			"Tailwind CSS",
 			"Motion",
+			"Lenis",
 			"Bun",
 			"Vite",
 		],
 		githubUrl: "https://github.com/AndraZero121/portfolio",
 		liveUrl: "https://andrazero121.my.id",
+		image: "/andrazero121-portfolio.png",
 		updatedAt: "2026-12-08T02:08:15Z",
 	},
 	{
@@ -100,6 +102,7 @@ export const DEFAULT_WORKS: WorkRepo[] = [
 		techStack: ["PHP", "HTML5", "CSS3"],
 		githubUrl: "https://github.com/AndraZero121/shiroko-nn-code-php",
 		liveUrl: "https://shiroko-converter.rf.gd/?i=1",
+		image: "/shirokolang-converter.png",
 		updatedAt: "2026-12-04T02:15:05Z",
 	},
 	{
@@ -134,6 +137,7 @@ export const DEFAULT_WORKS: WorkRepo[] = [
 		],
 		githubUrl: "https://github.com/untrustnova/zarman-creative-showcase",
 		liveUrl: "https://zarman-creative.vercel.app",
+		image: "/zarman.png",
 		updatedAt: "2026-09-10T10:12:18Z",
 	},
 	{
@@ -241,6 +245,7 @@ const TOPIC_TO_STACK: Record<string, string[]> = {
 	tailwindcss: ["Tailwind CSS"],
 	tanstack: ["TanStack"],
 	motion: ["Motion"],
+	lenis: ["Lenis"],
 	php: ["PHP"],
 	docker: ["Docker"],
 	css: ["CSS3"],

@@ -10,6 +10,7 @@ import {
 	MapPin,
 	Send,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import {
 	siDiscord,
@@ -22,6 +23,7 @@ import {
 import Reveal from "#/components/motion/Reveal";
 import SectionHeader from "#/components/sections/SectionHeader";
 import { copyFor, type Locale } from "#/content/copy.ts";
+import { EASE, reveal, stagger } from "#/lib/motion";
 import { getLocale } from "#/paraglide/runtime";
 
 const EMAIL_LOCAL = "diandraanursasyabandira";
@@ -107,6 +109,7 @@ const SOCIALS: ReadonlyArray<SocialEntry> = [
 
 interface ContactCopy {
 	mailKicker: string;
+	availability: string;
 	mailHint: string;
 	sendEmail: string;
 	channelsTitle: string;
@@ -123,6 +126,7 @@ interface ContactCopy {
 const CONTACT_COPY: Record<Locale, ContactCopy> = {
 	id: {
 		mailKicker: "Korespondensi Langsung",
+		availability: "Terbuka untuk Backend, DevOps & Kolaborasi",
 		mailHint:
 			"Terbuka untuk diskusi proyek backend, infrastruktur, kolaborasi open source, dan peluang kerja.",
 		sendEmail: "Kirim Email",
@@ -138,6 +142,7 @@ const CONTACT_COPY: Record<Locale, ContactCopy> = {
 	},
 	en: {
 		mailKicker: "Direct Correspondence",
+		availability: "Available for Backend, DevOps & Collaboration",
 		mailHint:
 			"Open to backend architecture discussions, infrastructure work, open-source collaboration, and engineering roles.",
 		sendEmail: "Send Email",
@@ -153,6 +158,7 @@ const CONTACT_COPY: Record<Locale, ContactCopy> = {
 	},
 	ja: {
 		mailKicker: "直接連絡",
+		availability: "バックエンド・DevOps案件 相談可能",
 		mailHint:
 			"バックエンド設計、インフラ構築、OSSでの協業、または採用に関するご相談をお待ちしています。",
 		sendEmail: "メールを送る",
@@ -214,13 +220,16 @@ export default function Contact() {
 
 				<div className="ct-grid">
 					<Reveal className="ct-primary">
-						<div className="ct-mail-card">
+						<div className="ct-mail-panel">
 							<div className="ct-mail-top mono">
 								<span className="ct-kicker">
-									<Mail size={14} aria-hidden="true" />
+									<Mail size={13} aria-hidden="true" />
 									<span>{cCopy.mailKicker}</span>
 								</span>
-								<span className="ct-tz">UTC+7 · WIB</span>
+								<span className="ct-status">
+									<span className="ct-status-dot" aria-hidden="true" />
+									<span>{cCopy.availability}</span>
+								</span>
 							</div>
 
 							<div className="ct-email-bar">
@@ -231,70 +240,107 @@ export default function Contact() {
 										{EMAIL_DOMAIN}
 									</span>
 								</a>
-								<button
+								<motion.button
 									className={`ct-copy-btn${copied ? " is-copied" : ""}`}
 									type="button"
 									onClick={copyEmail}
 									aria-label={copied ? copy.cp_ok : copy.cp}
+									whileTap={{ scale: 0.97 }}
+									transition={{ duration: 0.18, ease: EASE }}
 								>
-									{copied ? (
-										<Check size={14} aria-hidden="true" />
-									) : (
-										<Copy size={14} aria-hidden="true" />
-									)}
-									<span>{copied ? copy.cp_ok : copy.cp}</span>
-								</button>
+									<AnimatePresence mode="wait" initial={false}>
+										<motion.span
+											key={copied ? "copied" : "copy"}
+											initial={{ opacity: 0, y: 4 }}
+											animate={{ opacity: 1, y: 0 }}
+											exit={{ opacity: 0, y: -4 }}
+											transition={{ duration: 0.18, ease: EASE }}
+											className="inline-flex items-center gap-1.5"
+										>
+											{copied ? (
+												<Check size={14} aria-hidden="true" />
+											) : (
+												<Copy size={14} aria-hidden="true" />
+											)}
+											<span>{copied ? copy.cp_ok : copy.cp}</span>
+										</motion.span>
+									</AnimatePresence>
+								</motion.button>
 							</div>
 
 							<p className="ct-hint">{cCopy.mailHint}</p>
 
 							<div className="ct-actions">
-								<a className="btn p" href={`mailto:${EMAIL}`}>
+								<motion.a
+									className="btn p"
+									href={`mailto:${EMAIL}`}
+									whileHover={{ y: -1 }}
+									whileTap={{ scale: 0.98 }}
+									transition={{ duration: 0.2, ease: EASE }}
+								>
 									<Send size={15} aria-hidden="true" />
 									<span>{cCopy.sendEmail}</span>
-								</a>
-								<a
+								</motion.a>
+								<motion.a
 									className="btn"
-									href="https://andrazero121.my.id/cv.pdf"
+									href="/CV-Diandra-Anursa-Syabandira.pdf"
 									target="_blank"
 									rel="noopener noreferrer"
+									whileHover={{ y: -1 }}
+									whileTap={{ scale: 0.98 }}
+									transition={{ duration: 0.2, ease: EASE }}
 								>
 									<FileText size={15} aria-hidden="true" />
 									<span>{copy.dl}</span>
 									<span className="jpl" lang="ja">
 										{copy.dlj}
 									</span>
-								</a>
+								</motion.a>
+								<motion.a
+									className="btn"
+									href="/Resume-Diandra-Anursa-Syabandira.pdf"
+									target="_blank"
+									rel="noopener noreferrer"
+									whileHover={{ y: -1 }}
+									whileTap={{ scale: 0.98 }}
+									transition={{ duration: 0.2, ease: EASE }}
+								>
+									<FileText size={15} aria-hidden="true" />
+									<span>{copy.ex_btn}</span>
+									<span className="jpl" lang="ja">
+										{copy.ex_btnj}
+									</span>
+								</motion.a>
 							</div>
 						</div>
 
-						<dl className="ct-meta-grid">
-							<div className="ct-meta-cell">
+						<dl className="ct-meta-row">
+							<div className="ct-meta-item">
 								<dt className="mono">
-									<MapPin size={12} aria-hidden="true" />
+									<MapPin size={11} aria-hidden="true" />
 									<span>{cCopy.metaBaseLabel}</span>
 								</dt>
 								<dd>{cCopy.metaBaseValue}</dd>
 							</div>
-							<div className="ct-meta-cell">
+							<div className="ct-meta-item">
 								<dt className="mono">
-									<Clock size={12} aria-hidden="true" />
+									<Clock size={11} aria-hidden="true" />
 									<span>{cCopy.metaTimeLabel}</span>
 								</dt>
-								<dd className="mono">
+								<dd className="mono tabular-nums">
 									{wibTime ? `${wibTime} WIB` : "UTC+7 (WIB)"}
 								</dd>
 							</div>
-							<div className="ct-meta-cell">
+							<div className="ct-meta-item">
 								<dt className="mono">
-									<Code2 size={12} aria-hidden="true" />
+									<Code2 size={11} aria-hidden="true" />
 									<span>{cCopy.metaFocusLabel}</span>
 								</dt>
 								<dd>{cCopy.metaFocusValue}</dd>
 							</div>
-							<div className="ct-meta-cell">
+							<div className="ct-meta-item">
 								<dt className="mono">
-									<Building2 size={12} aria-hidden="true" />
+									<Building2 size={11} aria-hidden="true" />
 									<span>{cCopy.metaOrgLabel}</span>
 								</dt>
 								<dd>{cCopy.metaOrgValue}</dd>
@@ -302,7 +348,13 @@ export default function Contact() {
 						</dl>
 					</Reveal>
 
-					<Reveal className="ct-channels">
+					<motion.div
+						className="ct-channels-col"
+						variants={stagger(0.05)}
+						initial="hidden"
+						whileInView="show"
+						viewport={{ once: true, margin: "-8%" }}
+					>
 						<div className="ct-ch-head mono">
 							<span>{cCopy.channelsTitle}</span>
 							<span>{cCopy.channelsCount(SOCIALS.length)}</span>
@@ -310,11 +362,14 @@ export default function Contact() {
 
 						<div className="so">
 							{SOCIALS.map((item) => (
-								<a
+								<motion.a
 									href={item.url}
 									target="_blank"
 									rel="noopener noreferrer"
 									key={item.name}
+									variants={reveal}
+									whileHover={{ x: 4 }}
+									transition={{ duration: 0.22, ease: EASE }}
 									className="so-row"
 								>
 									<span className="so-ico" aria-hidden="true">
@@ -334,10 +389,10 @@ export default function Contact() {
 										className="so-arrow"
 										aria-hidden="true"
 									/>
-								</a>
+								</motion.a>
 							))}
 						</div>
-					</Reveal>
+					</motion.div>
 				</div>
 			</div>
 		</section>

@@ -24,6 +24,7 @@ import {
 import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
 import { TextLoop } from "#/components/ui/text-loop";
 import type { Locale } from "#/content/copy.ts";
+import { PLAYLIST, type Track } from "#/content/playlist";
 import { EASE } from "#/lib/motion";
 import { getLocale } from "#/paraglide/runtime";
 import { getMusicTracksFn } from "#/server/music";
@@ -196,105 +197,7 @@ function WaveBars({ count, playing }: { count: 5 | 8; playing: boolean }) {
 	);
 }
 
-export interface Track {
-	id: string;
-	title: string;
-	artist: string;
-	jp?: string;
-}
-
-export const PLAYLIST: Track[] = [
-	{
-		id: "vd3IlOjSUGQ",
-		title: "ハルカ (Haruka)",
-		artist: "YOASOBI",
-		jp: "YOASOBI",
-	},
-	{
-		id: "F64yFFnZfkI",
-		title: "言って。(Say It.)",
-		artist: "ヨルシカ (Yorushika)",
-		jp: "ヨルシカ",
-	},
-	{
-		id: "RCltAg_iK0E",
-		title: "Bunny Girl (バニーガール)",
-		artist: "AKASAKI",
-		jp: "AKASAKI",
-	},
-	{
-		id: "Soy4jGPHr3g",
-		title: "テトリス (Tetris)",
-		artist: "柊マグネタイト feat. 重音テト",
-		jp: "重音テト",
-	},
-	{
-		id: "Cs70yKJmUvs",
-		title: "ささやかな祈り",
-		artist: "Rice Shower (CV: Manaka Iwami)",
-		jp: "ライスシャワー",
-	},
-	{
-		id: "QkSCy3r8N9M",
-		title: "木漏れ日のエール",
-		artist: "Tokai Teio & Mejiro McQueen",
-		jp: "トウカイテイオー & メジロマックイーン",
-	},
-	{
-		id: "YExL2ilCMLs",
-		title: "BRIGHTEST HEART",
-		artist: "Oguri Cap (CV: Tomoyo Takayanagi)",
-		jp: "オグリキャップ",
-	},
-	{
-		id: "VFOg6mHtZcA",
-		title: "うまぴょい伝説",
-		artist: "ウマ娘 (Uma Musume)",
-		jp: "ウマ娘 プリティーダービー",
-	},
-	{
-		id: "aOfbMnp37xY",
-		title: "Make debut!",
-		artist: "Spica (ウマ娘 / Uma Musume)",
-		jp: "スピカ",
-	},
-	{
-		id: "PCp2iXA1uLE",
-		title: "オドループ (oddloop)",
-		artist: "フレデリック (Frederic)",
-		jp: "フレデリック",
-	},
-	{
-		id: "n7VZxg9pxkg",
-		title: "veil",
-		artist: "須田景凪 (Keina Suda)",
-		jp: "須田景凪",
-	},
-	{
-		id: "J5Z7tIq7bco",
-		title: "奏 (かなで / Kanade)",
-		artist: "スキマスイッチ (Sukima Switch)",
-		jp: "スキマスイッチ",
-	},
-	{
-		id: "FocFked1TbQ",
-		title: "Surat Cinta Untuk Starla",
-		artist: "Virgoun",
-		jp: "スターラへの手紙",
-	},
-	{
-		id: "aeisMKwtDvU",
-		title: "Klebus",
-		artist: "Misono Mika (AI) • Vil Mi",
-		jp: "聖園ミカ",
-	},
-	{
-		id: "W6j7ntV7848",
-		title: "KISINAN 2",
-		artist: "Takanashi Hoshino (AI) • Vil Mi",
-		jp: "小鳥遊ホシノ",
-	},
-];
+export { PLAYLIST, type Track };
 
 type CoverPalette = readonly [string, string, string, string];
 

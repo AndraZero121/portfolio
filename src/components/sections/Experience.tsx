@@ -151,7 +151,7 @@ export default function Experience() {
 				<div className="cr rm-cta">
 					<a
 						className="btn"
-						href="https://andrazero121.my.id/cv.pdf"
+						href="/Resume-Diandra-Anursa-Syabandira.pdf"
 						target="_blank"
 						rel="noopener noreferrer"
 					>

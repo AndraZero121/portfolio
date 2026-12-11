@@ -1,130 +1,80 @@
 import { useLenis } from "lenis/react";
-import {
-	ArrowUp,
-	ArrowUpRight,
-	Building2,
-	Check,
-	Clock,
-	Code2,
-	Copy,
-	FileText,
-	GitBranch,
-	Mail,
-	MapPin,
-	ShieldCheck,
-	X,
-} from "lucide-react";
+import { ArrowUp, ArrowUpRight, FileText, ShieldCheck, X } from "lucide-react";
+import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import {
-	siBun,
-	siDiscord,
-	siGithub,
-	siReact,
-	siTailwindcss,
-	siTanstack,
-	siTypescript,
-	siVite,
-} from "simple-icons";
+import TechStackIcon from "#/components/TechStackIcon";
 import type { Locale } from "#/content/copy.ts";
+import { iconCssVars, iconFor } from "#/content/stack.ts";
 import useClickOutside from "#/hooks/useClickOutside.tsx";
+import { EASE, reveal, stagger } from "#/lib/motion";
 import { getLocale } from "#/paraglide/runtime";
 
 type LegalDoc = "privacy" | "terms";
 
-const EMAIL_LOCAL = "diandraanursasyabandira";
-const EMAIL_DOMAIN = "@proton.me";
-const EMAIL = `${EMAIL_LOCAL}${EMAIL_DOMAIN}`;
+const EMAIL = "diandraanursasyabandira@proton.me";
 
-const BrandVector = ({
-	path,
-	className,
-}: {
-	path: string;
-	className?: string;
-}) => (
-	<svg
-		aria-hidden="true"
-		className={className || "w-3.5 h-3.5 fill-current"}
-		viewBox="0 0 24 24"
-	>
-		<path fill="currentColor" d={path} />
-	</svg>
-);
-
-const TECH_STACK = [
-	{ name: "React", icon: siReact },
-	{ name: "TypeScript", icon: siTypescript },
-	{ name: "TanStack", icon: siTanstack },
-	{ name: "Tailwind CSS", icon: siTailwindcss },
-	{ name: "Bun", icon: siBun },
-	{ name: "Vite", icon: siVite },
+const SITE_STACK = [
+	"React",
+	"TypeScript",
+	"TanStack",
+	"Tailwind CSS",
+	"Motion",
+	"Lenis",
+	"Bun",
+	"Vite",
+	"Drizzle",
 ] as const;
 
-const FOOTER_COPY: Record<
-	Locale,
-	{
-		role: string;
-		baseLabel: string;
-		timeLabel: string;
-		coreLabel: string;
-		licenseLabel: string;
-		directTitle: string;
-		copyEmail: string;
-		copiedEmail: string;
-		sourceRepoLabel: string;
-		navTitle: string;
-		connTitle: string;
-		sysTitle: string;
-		legalTitle: string;
-		colophon: string;
-		backTop: string;
-		backTopTitle: string;
-		rights: string;
-		privacyLabel: string;
-		termsLabel: string;
-		cvLabel: string;
-		closeLabel: string;
-		nav: readonly { label: string; href: string; index: string }[];
-		legalDocs: Record<
-			LegalDoc,
-			{
-				title: string;
-				kanji: string;
-				updated: string;
-				sections: readonly { heading: string; body: string }[];
-			}
-		>;
-	}
-> = {
+interface FooterCopy {
+	tagline: string;
+	colophon: string;
+	archNote: string;
+	navTitle: string;
+	stackTitle: string;
+	backTop: string;
+	backTopTitle: string;
+	rights: string;
+	privacyLabel: string;
+	termsLabel: string;
+	cvLabel: string;
+	resumeLabel: string;
+	sourceLabel: string;
+	closeLabel: string;
+	nav: readonly { label: string; href: string; index: string }[];
+	legalDocs: Record<
+		LegalDoc,
+		{
+			title: string;
+			kanji: string;
+			updated: string;
+			sections: readonly { heading: string; body: string }[];
+		}
+	>;
+}
+
+const FOOTER_COPY: Record<Locale, FooterCopy> = {
 	id: {
-		role: "(AndraZero121), Backend Developer dan DevOps Engineer di Novarsity Digital Indonesia. Merancang API, CLI, dan layanan web dari Semarang.",
-		baseLabel: "Basis",
-		timeLabel: "Zona Waktu",
-		coreLabel: "Fokus Utama",
-		licenseLabel: "Lisensi",
-		directTitle: "Kontak Langsung",
-		copyEmail: "Salin email",
-		copiedEmail: "Tersalin",
-		sourceRepoLabel: "Lihat source di GitHub",
-		navTitle: "Navigasi",
-		connTitle: "Koneksi & Dokumen",
-		sysTitle: "Sistem",
-		legalTitle: "Legal",
+		tagline: "Backend & DevOps · Novarsity Digital Indonesia · Semarang",
 		colophon:
-			"Dibangun dengan desain editorial Urakata dan dirilis terbuka di bawah lisensi MIT.",
-		backTop: "KEMBALI KE ATAS",
+			"Dirancang dalam sistem editorial Urakata dengan tipografi bersih, batas hairline, dan konten terbuka di bawah lisensi MIT.",
+		archNote: "TanStack Start · Vite 8 · Drizzle · Zero ad trackers",
+		navTitle: "Indeks",
+		stackTitle: "Dibangun Dengan",
+		backTop: "KE ATAS",
 		backTopTitle: "Kembali ke bagian atas halaman",
 		rights: "All rights reserved.",
 		privacyLabel: "Privacy Policy",
 		termsLabel: "Terms & License",
-		cvLabel: "Curriculum Vitae (PDF)",
+		cvLabel: "CV (PDF)",
+		resumeLabel: "Resume (PDF)",
+		sourceLabel: "Source",
 		closeLabel: "Tutup dokumen",
 		nav: [
 			{ label: "Home", href: "#home", index: "01" },
 			{ label: "About Me", href: "#about", index: "02" },
 			{ label: "Journey", href: "#experience", index: "03" },
-			{ label: "Featured Works", href: "#works", index: "04" },
-			{ label: "Tech Stack", href: "#stack", index: "05" },
+			{ label: "Works", href: "#works", index: "04" },
+			{ label: "Stack", href: "#stack", index: "05" },
 			{ label: "Gallery", href: "#gallery", index: "06" },
 			{ label: "Contact", href: "#contact", index: "07" },
 		],
@@ -144,7 +94,7 @@ const FOOTER_COPY: Record<
 					},
 					{
 						heading: "3. Layanan Pihak Ketiga",
-						body: "Daftar karya mengambil metadata repositori publik dari GitHub API, dan pemutar musik memuat streaming resmi melalui YouTube IFrame Player API hanya saat interaksi browser aktif. Tautan eksternal tunduk pada kebijakan privasi masing-masing layanan.",
+						body: "Daftar karya mengambil metadata repositori publik dari GitHub API, profil Steam diambil melalui server function, dan pemutar musik memuat streaming resmi melalui YouTube IFrame Player API hanya saat interaksi browser aktif.",
 					},
 					{
 						heading: "4. Kontak Email",
@@ -174,34 +124,27 @@ const FOOTER_COPY: Record<
 		},
 	},
 	en: {
-		role: "(AndraZero121), Backend Developer and DevOps Engineer at Novarsity Digital Indonesia. Crafting APIs, CLIs, and resilient web services from Semarang.",
-		baseLabel: "Base",
-		timeLabel: "Timezone",
-		coreLabel: "Core Stack",
-		licenseLabel: "License",
-		directTitle: "Direct Contact",
-		copyEmail: "Copy email",
-		copiedEmail: "Copied",
-		sourceRepoLabel: "View source on GitHub",
-		navTitle: "Navigation",
-		connTitle: "Connections & Docs",
-		sysTitle: "System Stack",
-		legalTitle: "Legal",
+		tagline: "Backend & DevOps · Novarsity Digital Indonesia · Semarang",
 		colophon:
-			"Built with the Urakata editorial aesthetic and open-sourced under the MIT License.",
-		backTop: "BACK TO TOP",
+			"Set in the Urakata editorial system with hairline structure, quiet contrast, and open source under the MIT License.",
+		archNote: "TanStack Start · Vite 8 · Drizzle · Zero ad trackers",
+		navTitle: "Index",
+		stackTitle: "Built With",
+		backTop: "TOP",
 		backTopTitle: "Scroll back to top of page",
 		rights: "All rights reserved.",
 		privacyLabel: "Privacy Policy",
 		termsLabel: "Terms & License",
-		cvLabel: "Curriculum Vitae (PDF)",
+		cvLabel: "CV (PDF)",
+		resumeLabel: "Resume (PDF)",
+		sourceLabel: "Source",
 		closeLabel: "Close document",
 		nav: [
 			{ label: "Home", href: "#home", index: "01" },
 			{ label: "About Me", href: "#about", index: "02" },
 			{ label: "Journey", href: "#experience", index: "03" },
-			{ label: "Featured Works", href: "#works", index: "04" },
-			{ label: "Tech Stack", href: "#stack", index: "05" },
+			{ label: "Works", href: "#works", index: "04" },
+			{ label: "Stack", href: "#stack", index: "05" },
 			{ label: "Gallery", href: "#gallery", index: "06" },
 			{ label: "Contact", href: "#contact", index: "07" },
 		],
@@ -221,7 +164,7 @@ const FOOTER_COPY: Record<
 					},
 					{
 						heading: "3. External Embeds & APIs",
-						body: "Featured Works reads public repository metadata via the GitHub API, and the music player connects to the official YouTube IFrame API when loaded in browser. External links are governed by their respective platform privacy policies.",
+						body: "Featured Works reads public repository metadata via the GitHub API, Steam profile data is fetched server-side, and the music player connects to the official YouTube IFrame API when loaded in browser.",
 					},
 					{
 						heading: "4. Direct Correspondence",
@@ -251,35 +194,28 @@ const FOOTER_COPY: Record<
 		},
 	},
 	ja: {
-		role: "(AndraZero121)、Novarsity Digital Indonesiaのバックエンド開発者・DevOpsエンジニア。スマランを拠点にAPI、CLI、堅牢なWeb基盤を開発しています。",
-		baseLabel: "拠点",
-		timeLabel: "タイムゾーン",
-		coreLabel: "主な技術",
-		licenseLabel: "ライセンス",
-		directTitle: "直接連絡",
-		copyEmail: "メールをコピー",
-		copiedEmail: "コピー完了",
-		sourceRepoLabel: "GitHubでソースを見る",
-		navTitle: "ナビゲーション",
-		connTitle: "リンク・資料",
-		sysTitle: "システム構成",
-		legalTitle: "規約",
+		tagline: "Backend & DevOps · Novarsity Digital Indonesia · スマラン",
 		colophon:
-			"Urakataエディトリアルデザインで構築され、MITライセンスの下で公開されています。",
-		backTop: "トップへ戻る",
+			"Urakataエディトリアル体系に基づき設計され、MITライセンスの下でソースコードを公開しています。",
+		archNote: "TanStack Start · Vite 8 · Drizzle · 広告トラッカーなし",
+		navTitle: "索引",
+		stackTitle: "技術構成",
+		backTop: "TOP",
 		backTopTitle: "ページの先頭へ戻る",
 		rights: "All rights reserved.",
 		privacyLabel: "プライバシーポリシー",
 		termsLabel: "利用規約・ライセンス",
-		cvLabel: "履歴書 / CV (PDF)",
+		cvLabel: "履歴書 (PDF)",
+		resumeLabel: "職務経歴書 (PDF)",
+		sourceLabel: "Source",
 		closeLabel: "閉じる",
 		nav: [
 			{ label: "ホーム", href: "#home", index: "01" },
 			{ label: "概要", href: "#about", index: "02" },
 			{ label: "経歴", href: "#experience", index: "03" },
 			{ label: "実績", href: "#works", index: "04" },
-			{ label: "技術スタック", href: "#stack", index: "05" },
-			{ label: "ギャラリー", href: "#gallery", index: "06" },
+			{ label: "技術", href: "#stack", index: "05" },
+			{ label: "資料", href: "#gallery", index: "06" },
 			{ label: "連絡", href: "#contact", index: "07" },
 		],
 		legalDocs: {
@@ -298,7 +234,7 @@ const FOOTER_COPY: Record<
 					},
 					{
 						heading: "3. 外部API・埋め込みサービス",
-						body: "実績セクションではGitHub APIから公開リポジトリ情報を取得し、音楽プレイヤーではYouTube IFrame APIを利用しています。",
+						body: "実績セクションではGitHub APIから公開リポジトリ情報を取得し、Steamプロフィールはサーバー経由で取得、音楽プレイヤーではYouTube IFrame APIを利用しています。",
 					},
 					{
 						heading: "4. 直接のご連絡",
@@ -329,39 +265,32 @@ const FOOTER_COPY: Record<
 	},
 };
 
-function formatWibClock() {
-	return new Intl.DateTimeFormat("en-GB", {
-		timeZone: "Asia/Jakarta",
-		hour: "2-digit",
-		minute: "2-digit",
-		hour12: false,
-	}).format(new Date());
-}
+const QUICK_LINKS = [
+	{ label: "GitHub", href: "https://github.com/AndraZero121" },
+	{ label: "Novarsity", href: "https://github.com/untrustnova" },
+	{ label: "Discord", href: "https://discord.gg/4JXkh8uJJD" },
+	{ label: "Steam", href: "https://steamcommunity.com/id/AndraZero121/" },
+] as const;
+
+const VIEWPORT_FOOTER = { once: true, amount: 0.08 } as const;
 
 export default function Footer() {
 	const lenis = useLenis();
 	const locale = getLocale() as Locale;
 	const copy = FOOTER_COPY[locale] ?? FOOTER_COPY.en;
 	const [activeLegal, setActiveLegal] = useState<LegalDoc | null>(null);
-	const [copied, setCopied] = useState(false);
-	const [wibClock, setWibClock] = useState<string | null>(null);
 	const modalCardRef = useRef<HTMLDivElement>(null);
-	const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+	const { scrollYProgress } = useScroll();
+	const smoothProgress = useSpring(scrollYProgress, {
+		stiffness: 220,
+		damping: 36,
+		mass: 0.4,
+	});
 
 	useClickOutside(modalCardRef, () => {
 		if (activeLegal) setActiveLegal(null);
 	});
-
-	useEffect(() => {
-		setWibClock(formatWibClock());
-		const ticker = setInterval(() => {
-			setWibClock(formatWibClock());
-		}, 30_000);
-		return () => {
-			clearInterval(ticker);
-			if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-		};
-	}, []);
 
 	useEffect(() => {
 		if (!activeLegal) return;
@@ -380,17 +309,6 @@ export default function Footer() {
 			previous?.focus();
 		};
 	}, [activeLegal]);
-
-	const handleCopyEmail = async () => {
-		try {
-			await navigator.clipboard.writeText(EMAIL);
-			setCopied(true);
-		} catch {
-			setCopied(false);
-		}
-		if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-		copyTimerRef.current = setTimeout(() => setCopied(false), 1800);
-	};
 
 	const handleScrollToTop = () => {
 		if (lenis) {
@@ -422,426 +340,302 @@ export default function Footer() {
 		<>
 			<footer
 				id="footer"
-				className="relative w-full border-t border-line bg-paper text-ink transition-colors duration-500"
+				className="ft-root relative w-full border-t border-line bg-paper text-ink transition-colors duration-500"
 			>
-				<div className="wrap pt-14 sm:pt-16 pb-24 md:pb-14">
-					{/* Top Architectural Strip */}
-					<div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-line">
+				<motion.div
+					className="ft-progress-line"
+					style={{ scaleX: smoothProgress }}
+					aria-hidden="true"
+				/>
+
+				<div className="wrap pt-12 sm:pt-14 pb-24 md:pb-12">
+					{/* Sleek Editorial Masthead + Inline Section Index */}
+					<motion.div
+						className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-line"
+						variants={reveal}
+						initial="hidden"
+						whileInView="show"
+						viewport={VIEWPORT_FOOTER}
+					>
 						<div className="flex items-center gap-3.5">
 							<img
 								src="/logoandranew.png"
 								alt="Logo Andra"
-								width={40}
-								height={40}
-								className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0"
+								width={38}
+								height={38}
+								className="w-9 h-9 object-contain shrink-0"
 							/>
-							<div>
-								<div className="flex items-baseline gap-2.5">
-									<span className="font-sans font-extrabold tracking-tight text-xl sm:text-2xl text-ink">
+							<div className="min-w-0">
+								<div className="flex items-center gap-2.5">
+									<span className="font-sans font-extrabold tracking-tight text-lg sm:text-xl text-ink">
 										ANDRA
 									</span>
 									<span
 										lang="ja"
-										className="text-xs sm:text-sm font-normal font-jp tracking-wide text-ink/70"
+										className="text-xs font-normal font-jp tracking-[0.14em] text-mute"
 									>
 										/ アンドラ
 									</span>
+									<motion.span
+										className="ft-hanko-badge"
+										aria-hidden="true"
+										whileHover={{ rotate: 0, scale: 1.05 }}
+										transition={{ duration: 0.28, ease: EASE }}
+									>
+										零
+									</motion.span>
 								</div>
-								<p className="mt-1 text-xs font-mono tracking-[0.06em] text-mute">
-									AndraZero121 · Novarsity Digital Indonesia
+								<p className="mt-1 text-[11px] font-mono tracking-[0.04em] text-mute">
+									{copy.tagline}
 								</p>
 							</div>
 						</div>
 
-						<div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5">
-							<div className="border border-line bg-ghost px-3 py-2">
-								<div className="font-mono text-[10px] uppercase tracking-[0.14em] text-mute flex items-center gap-1.5">
-									<MapPin
-										size={11}
-										className="text-ink/70"
-										aria-hidden="true"
-									/>
-									<span>{copy.baseLabel}</span>
-								</div>
-								<div className="mt-1 font-mono text-xs font-semibold text-ink/90">
-									Semarang, ID
-								</div>
-							</div>
+						<nav aria-label={copy.navTitle} className="ft-nav-strip">
+							{copy.nav.map((item) => (
+								<motion.button
+									key={item.href}
+									type="button"
+									onClick={() => handleNavClick(item.href)}
+									whileHover={{ y: -1 }}
+									transition={{ duration: 0.2, ease: EASE }}
+									className="ft-nav-link group"
+								>
+									<span className="ft-nav-idx">{item.index}</span>
+									<span>{item.label}</span>
+								</motion.button>
+							))}
+						</nav>
+					</motion.div>
 
-							<div className="border border-line bg-ghost px-3 py-2">
-								<div className="font-mono text-[10px] uppercase tracking-[0.14em] text-mute flex items-center gap-1.5">
-									<Clock size={11} className="text-ink/70" aria-hidden="true" />
-									<span>{copy.timeLabel}</span>
-								</div>
-								<div className="mt-1 font-mono text-xs font-semibold text-ink/90">
-									{wibClock ? `${wibClock} WIB` : "UTC+7 (WIB)"}
-								</div>
-							</div>
-
-							<div className="border border-line bg-ghost px-3 py-2">
-								<div className="font-mono text-[10px] uppercase tracking-[0.14em] text-mute flex items-center gap-1.5">
-									<Code2 size={11} className="text-ink/70" aria-hidden="true" />
-									<span>{copy.coreLabel}</span>
-								</div>
-								<div className="mt-1 font-mono text-xs font-semibold text-ink/90">
-									Go · TS · Rust · Laravel
-								</div>
-							</div>
-
-							<div className="border border-line bg-ghost px-3 py-2">
-								<div className="font-mono text-[10px] uppercase tracking-[0.14em] text-mute flex items-center gap-1.5">
-									<GitBranch
-										size={11}
-										className="text-ink/70"
-										aria-hidden="true"
-									/>
-									<span>{copy.licenseLabel}</span>
-								</div>
-								<div className="mt-1 font-mono text-xs font-semibold text-ink/90">
-									MIT Open Source
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/* Main 4-Column Editorial Grid */}
-					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 py-10 border-b border-line">
-						{/* Column 1: Identity & Direct Info */}
-						<div className="lg:col-span-4 flex flex-col justify-between gap-6">
-							<p className="text-xs sm:text-sm text-mute leading-[1.8] max-w-sm">
-								<strong className="font-semibold text-ink">
-									Diandra Anursa Syabandira
-								</strong>{" "}
-								{copy.role}
-							</p>
-
-							<div className="space-y-2">
-								<span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-mute">
-									{copy.directTitle}
-								</span>
-								<div className="flex flex-col sm:flex-row items-stretch border border-line bg-ghost">
-									<a
-										href={`mailto:${EMAIL}`}
-										className="flex-1 min-w-0 flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-mono text-ink/85 hover:text-ink transition-colors duration-150 no-underline min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-									>
-										<Mail
-											size={14}
-											className="text-ink/70 shrink-0"
-											aria-hidden="true"
-										/>
-										<span className="leading-snug">
-											{EMAIL_LOCAL}
-											<wbr />
-											{EMAIL_DOMAIN}
-										</span>
-									</a>
-									<button
-										type="button"
-										onClick={handleCopyEmail}
-										aria-label={copied ? copy.copiedEmail : copy.copyEmail}
-										className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] border-t sm:border-t-0 sm:border-l border-line text-[11px] font-mono uppercase tracking-[0.08em] cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${
-											copied
-												? "bg-ink text-paper"
-												: "bg-paper text-ink/85 hover:bg-ink hover:text-paper"
-										}`}
-									>
-										{copied ? (
-											<Check size={13} aria-hidden="true" />
-										) : (
-											<Copy size={13} aria-hidden="true" />
-										)}
-										<span>{copied ? copy.copiedEmail : copy.copyEmail}</span>
-									</button>
-								</div>
-							</div>
-						</div>
-
-						{/* Column 2: Navigation */}
-						<div className="lg:col-span-2 space-y-3">
-							<h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
-								{copy.navTitle}{" "}
-								<span lang="ja" className="text-ink/65 font-normal font-jp">
-									/ 案内
-								</span>
-							</h3>
-							<ul className="space-y-0.5 text-xs sm:text-sm">
-								{copy.nav.map((item) => (
-									<li key={item.href}>
-										<button
-											type="button"
-											onClick={() => handleNavClick(item.href)}
-											className="group/nav text-mute hover:text-ink transition-colors duration-150 inline-flex items-center gap-2 cursor-pointer bg-transparent border-0 p-0 min-h-[44px] sm:min-h-[28px] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-										>
-											<span className="text-[10px] text-ink/60 group-hover/nav:text-ink font-mono transition-colors">
-												{item.index}
-											</span>
-											<span>{item.label}</span>
-										</button>
-									</li>
-								))}
-							</ul>
-						</div>
-
-						{/* Column 3: Connections & Legal */}
-						<div className="lg:col-span-3 space-y-6">
-							<div className="space-y-3">
-								<h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
-									{copy.connTitle}{" "}
-									<span lang="ja" className="text-ink/65 font-normal font-jp">
-										/ リンク
-									</span>
-								</h3>
-								<ul className="space-y-0.5 text-xs sm:text-sm">
-									<li>
-										<a
-											href="https://github.com/AndraZero121"
-											target="_blank"
-											rel="noopener noreferrer"
-											className="group/link text-mute hover:text-ink transition-colors duration-150 inline-flex items-center gap-2 no-underline min-h-[44px] sm:min-h-[30px] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-										>
-											<BrandVector
-												path={siGithub.path}
-												className="w-3.5 h-3.5 shrink-0 text-ink/75"
-											/>
-											<span>GitHub (@AndraZero121)</span>
-											<ArrowUpRight
-												className="w-3 h-3 text-ink/60 group-hover/link:text-ink group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-all"
-												aria-hidden="true"
-											/>
-										</a>
-									</li>
-									<li>
-										<a
-											href="https://github.com/untrustnova"
-											target="_blank"
-											rel="noopener noreferrer"
-											className="group/link text-mute hover:text-ink transition-colors duration-150 inline-flex items-center gap-2 no-underline min-h-[44px] sm:min-h-[30px] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-										>
-											<Building2
-												className="w-3.5 h-3.5 shrink-0 text-ink/75"
-												aria-hidden="true"
-											/>
-											<span>Novarsity Digital ID</span>
-											<ArrowUpRight
-												className="w-3 h-3 text-ink/60 group-hover/link:text-ink group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-all"
-												aria-hidden="true"
-											/>
-										</a>
-									</li>
-									<li>
-										<a
-											href="https://discord.gg/4JXkh8uJJD"
-											target="_blank"
-											rel="noopener noreferrer"
-											className="group/link text-mute hover:text-ink transition-colors duration-150 inline-flex items-center gap-2 no-underline min-h-[44px] sm:min-h-[30px] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-										>
-											<BrandVector
-												path={siDiscord.path}
-												className="w-3.5 h-3.5 shrink-0 text-ink/75"
-											/>
-											<span>Discord (@andrazero121)</span>
-											<ArrowUpRight
-												className="w-3 h-3 text-ink/60 group-hover/link:text-ink group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-all"
-												aria-hidden="true"
-											/>
-										</a>
-									</li>
-									<li>
-										<a
-											href="https://andrazero121.my.id/cv.pdf"
-											target="_blank"
-											rel="noopener noreferrer"
-											className="group/link text-mute hover:text-ink transition-colors duration-150 inline-flex items-center gap-2 no-underline min-h-[44px] sm:min-h-[30px] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-										>
-											<FileText
-												className="w-3.5 h-3.5 shrink-0 text-ink/75"
-												aria-hidden="true"
-											/>
-											<span>{copy.cvLabel}</span>
-											<ArrowUpRight
-												className="w-3 h-3 text-ink/60 group-hover/link:text-ink group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-all"
-												aria-hidden="true"
-											/>
-										</a>
-									</li>
-								</ul>
-							</div>
-
-							<div className="space-y-2.5">
-								<h4 className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-mute">
-									{copy.legalTitle}
-								</h4>
-								<div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-									<button
-										type="button"
-										onClick={() => setActiveLegal("privacy")}
-										className="text-mute hover:text-ink transition-colors duration-150 inline-flex items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0 min-h-[44px] sm:min-h-[28px] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-									>
-										<ShieldCheck
-											className="w-3.5 h-3.5 text-ink/70"
-											aria-hidden="true"
-										/>
-										<span>{copy.privacyLabel}</span>
-									</button>
-									<button
-										type="button"
-										onClick={() => setActiveLegal("terms")}
-										className="text-mute hover:text-ink transition-colors duration-150 inline-flex items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0 min-h-[44px] sm:min-h-[28px] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-									>
-										<FileText
-											className="w-3.5 h-3.5 text-ink/70"
-											aria-hidden="true"
-										/>
-										<span>{copy.termsLabel}</span>
-									</button>
-								</div>
-							</div>
-						</div>
-
-						{/* Column 4: System / Colophon */}
-						<div className="lg:col-span-3 space-y-3">
-							<h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
-								{copy.sysTitle}{" "}
-								<span lang="ja" className="text-ink/65 font-normal font-jp">
-									/ 構成
-								</span>
-							</h3>
-							<div className="flex flex-wrap gap-1.5">
-								{TECH_STACK.map((tech) => (
-									<span
-										key={tech.name}
-										className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium px-2.5 py-1 rounded-none bg-ghost text-ink/85 border border-line"
-									>
-										<svg
-											aria-hidden="true"
-											viewBox="0 0 24 24"
-											className="w-3 h-3 fill-current shrink-0 text-ink/70"
-										>
-											<path d={tech.icon.path} />
-										</svg>
-										<span>{tech.name}</span>
-									</span>
-								))}
-							</div>
-							<p className="pt-1 text-xs text-mute leading-[1.7]">
+					{/* Clean 3-Zone Architectural Colophon */}
+					<motion.div
+						className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 py-9 border-b border-line items-start"
+						variants={stagger(0.07)}
+						initial="hidden"
+						whileInView="show"
+						viewport={VIEWPORT_FOOTER}
+					>
+						{/* Colophon & Inline Channels */}
+						<motion.div className="lg:col-span-5 space-y-4" variants={reveal}>
+							<p className="text-xs sm:text-sm text-mute leading-[1.85] max-w-md">
 								{copy.colophon}
 							</p>
+							<div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+								{QUICK_LINKS.map((link) => (
+									<motion.a
+										key={link.label}
+										href={link.href}
+										target="_blank"
+										rel="noopener noreferrer"
+										whileHover={{ y: -1 }}
+										transition={{ duration: 0.2, ease: EASE }}
+										className="ft-inline-link group"
+									>
+										<span>{link.label}</span>
+										<ArrowUpRight
+											size={12}
+											className="text-mute group-hover:text-hanko group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+											aria-hidden="true"
+										/>
+									</motion.a>
+								))}
+							</div>
+						</motion.div>
+
+						{/* Built With Stack */}
+						<motion.div className="lg:col-span-5 space-y-3" variants={reveal}>
+							<div className="flex flex-wrap items-baseline justify-between gap-2">
+								<h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-mute">
+									{copy.stackTitle}{" "}
+									<span lang="ja" className="text-ink/55 font-normal font-jp">
+										/ 構成
+									</span>
+								</h3>
+								<span className="font-mono text-[10px] text-mute">
+									{copy.archNote}
+								</span>
+							</div>
+							<div className="flex flex-wrap gap-1.5">
+								{SITE_STACK.map((name) => {
+									const icon = iconFor(name);
+									return (
+										<motion.span
+											key={name}
+											style={iconCssVars(icon)}
+											whileHover={{ y: -2 }}
+											transition={{ duration: 0.2, ease: EASE }}
+											className="ft-stack-chip"
+										>
+											{icon && <TechStackIcon icon={icon} />}
+											<span>{name}</span>
+										</motion.span>
+									);
+								})}
+							</div>
+						</motion.div>
+
+						{/* Return To Top */}
+						<motion.div
+							className="lg:col-span-2 flex lg:justify-end"
+							variants={reveal}
+						>
+							<motion.button
+								type="button"
+								onClick={handleScrollToTop}
+								whileHover={{ y: -2 }}
+								whileTap={{ scale: 0.97 }}
+								transition={{ duration: 0.22, ease: EASE }}
+								className="group inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-none border border-line2 bg-paper hover:bg-hanko hover:text-hanko-fg hover:border-hanko text-ink transition-colors duration-200 cursor-pointer text-[11px] font-mono tracking-[0.14em] uppercase whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
+								title={copy.backTopTitle}
+							>
+								<span>{copy.backTop}</span>
+								<span
+									lang="ja"
+									className="text-[10px] text-mute group-hover:text-hanko-fg font-jp transition-colors duration-200"
+								>
+									/ 頂点
+								</span>
+								<ArrowUp
+									className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
+									aria-hidden="true"
+								/>
+							</motion.button>
+						</motion.div>
+					</motion.div>
+
+					{/* Minimal Hairline Baseline */}
+					<motion.div
+						className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-mute"
+						variants={reveal}
+						initial="hidden"
+						whileInView="show"
+						viewport={VIEWPORT_FOOTER}
+					>
+						<p className="m-0 text-center sm:text-left">
+							&copy; {new Date().getFullYear()}{" "}
+							<strong className="font-semibold text-ink/90">
+								Diandra Anursa Syabandira
+							</strong>{" "}
+							<span className="font-mono text-[11px] text-mute">
+								(AndraZero121)
+							</span>
+							. {copy.rights}
+						</p>
+
+						<div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-mono text-[11px]">
 							<a
 								href="https://github.com/AndraZero121/portfolio"
 								target="_blank"
 								rel="noopener noreferrer"
-								className="group/repo inline-flex items-center gap-2 font-mono text-[11px] text-ink/80 hover:text-ink border border-line hover:border-ink bg-ghost px-3 py-2 transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+								className="inline-flex items-center gap-1 text-mute hover:text-hanko no-underline border-b border-transparent hover:border-hanko transition-colors min-h-[44px] sm:min-h-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
 							>
-								<BrandVector path={siGithub.path} className="w-3.5 h-3.5" />
-								<span>{copy.sourceRepoLabel}</span>
-								<ArrowUpRight
-									size={12}
-									className="text-ink/60 group-hover/repo:text-ink transition-colors"
-									aria-hidden="true"
-								/>
+								<span>{copy.sourceLabel}</span>
+								<ArrowUpRight size={11} aria-hidden="true" />
 							</a>
-						</div>
-					</div>
-
-					{/* Sub-Footer */}
-					<div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-mute">
-						<div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2 text-center sm:text-left">
-							<p className="m-0">
-								&copy; {new Date().getFullYear()}{" "}
-								<strong className="font-semibold text-ink/90">
-									Diandra Anursa Syabandira
-								</strong>
-								. {copy.rights}
-							</p>
-							<div className="flex items-center gap-3 font-mono text-[11px]">
-								<button
-									type="button"
-									onClick={() => setActiveLegal("privacy")}
-									className="text-mute hover:text-ink underline underline-offset-4 cursor-pointer bg-transparent border-0 p-0 min-h-[44px] sm:min-h-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-								>
-									{copy.privacyLabel}
-								</button>
-								<span aria-hidden="true">·</span>
-								<button
-									type="button"
-									onClick={() => setActiveLegal("terms")}
-									className="text-mute hover:text-ink underline underline-offset-4 cursor-pointer bg-transparent border-0 p-0 min-h-[44px] sm:min-h-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-								>
-									{copy.termsLabel}
-								</button>
-							</div>
-						</div>
-
-						<button
-							type="button"
-							onClick={handleScrollToTop}
-							className="group inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-none border border-line2 bg-paper hover:bg-ink hover:text-paper hover:border-ink text-ink transition-colors duration-200 cursor-pointer text-[11px] font-mono tracking-[0.12em] uppercase whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-							title={copy.backTopTitle}
-						>
-							<span>{copy.backTop}</span>
-							<span
-								lang="ja"
-								className="text-[10px] text-ink/65 group-hover:text-paper font-jp transition-colors duration-200"
+							<span aria-hidden="true">·</span>
+							<a
+								href="/CV-Diandra-Anursa-Syabandira.pdf"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="inline-flex items-center gap-1 text-mute hover:text-hanko no-underline border-b border-transparent hover:border-hanko transition-colors min-h-[44px] sm:min-h-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
 							>
-								/ 頂点
-							</span>
-							<ArrowUp
-								className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
-								aria-hidden="true"
-							/>
-						</button>
-					</div>
+								<span>{copy.cvLabel}</span>
+								<ArrowUpRight size={11} aria-hidden="true" />
+							</a>
+							<span aria-hidden="true">·</span>
+							<a
+								href="/Resume-Diandra-Anursa-Syabandira.pdf"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="inline-flex items-center gap-1 text-mute hover:text-hanko no-underline border-b border-transparent hover:border-hanko transition-colors min-h-[44px] sm:min-h-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
+							>
+								<span>{copy.resumeLabel}</span>
+								<ArrowUpRight size={11} aria-hidden="true" />
+							</a>
+							<span aria-hidden="true">·</span>
+							<button
+								type="button"
+								onClick={() => setActiveLegal("privacy")}
+								className="inline-flex items-center gap-1 text-mute hover:text-hanko border-b border-transparent hover:border-hanko cursor-pointer bg-transparent border-x-0 border-t-0 p-0 min-h-[44px] sm:min-h-[24px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
+							>
+								<ShieldCheck size={12} aria-hidden="true" />
+								<span>{copy.privacyLabel}</span>
+							</button>
+							<span aria-hidden="true">·</span>
+							<button
+								type="button"
+								onClick={() => setActiveLegal("terms")}
+								className="inline-flex items-center gap-1 text-mute hover:text-hanko border-b border-transparent hover:border-hanko cursor-pointer bg-transparent border-x-0 border-t-0 p-0 min-h-[44px] sm:min-h-[24px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
+							>
+								<FileText size={12} aria-hidden="true" />
+								<span>{copy.termsLabel}</span>
+							</button>
+						</div>
+					</motion.div>
 				</div>
 			</footer>
 
-			{legalContent && (
-				<div
-					className="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6 bg-black/55 backdrop-blur-xs"
-					data-lenis-prevent
-				>
-					<div
-						ref={modalCardRef}
-						role="dialog"
-						aria-modal="true"
-						aria-labelledby="footer-legal-title"
-						className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto border border-line2 bg-paper text-ink p-6 sm:p-8"
+			<AnimatePresence>
+				{legalContent && (
+					<motion.div
+						key="footer-legal-overlay"
+						initial={{ opacity: 0 }}
+						animate={{ opacity: 1 }}
+						exit={{ opacity: 0 }}
+						transition={{ duration: 0.22, ease: EASE }}
+						className="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6 bg-black/55 backdrop-blur-xs"
+						data-lenis-prevent
 					>
-						<button
-							type="button"
-							aria-label={copy.closeLabel}
-							onClick={() => setActiveLegal(null)}
-							className="absolute top-4 right-4 inline-flex items-center justify-center w-10 h-10 border border-line bg-paper text-ink hover:border-ink hover:bg-ink hover:text-paper transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+						<motion.div
+							ref={modalCardRef}
+							role="dialog"
+							aria-modal="true"
+							aria-labelledby="footer-legal-title"
+							initial={{ opacity: 0, y: 14, scale: 0.985 }}
+							animate={{ opacity: 1, y: 0, scale: 1 }}
+							exit={{ opacity: 0, y: 10, scale: 0.985 }}
+							transition={{ duration: 0.3, ease: EASE }}
+							className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto border border-line2 bg-paper text-ink p-6 sm:p-8"
 						>
-							<X size={16} aria-hidden="true" />
-						</button>
-
-						<div className="pr-10 pb-4 border-b border-line">
-							<p className="font-mono text-[10px] uppercase tracking-[0.18em] text-mute mb-1">
-								{legalContent.kanji} · {legalContent.updated}
-							</p>
-							<h3
-								id="footer-legal-title"
-								className="font-sans font-bold text-xl tracking-tight text-ink"
+							<button
+								type="button"
+								aria-label={copy.closeLabel}
+								onClick={() => setActiveLegal(null)}
+								className="absolute top-4 right-4 inline-flex items-center justify-center w-10 h-10 border border-line bg-paper text-ink hover:border-hanko hover:bg-hanko hover:text-hanko-fg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hanko"
 							>
-								{legalContent.title}
-							</h3>
-						</div>
+								<X size={16} aria-hidden="true" />
+							</button>
 
-						<div className="mt-5 space-y-4">
-							{legalContent.sections.map((section) => (
-								<div key={section.heading} className="space-y-1">
-									<h4 className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink">
-										{section.heading}
-									</h4>
-									<p className="text-xs sm:text-sm text-mute leading-[1.7]">
-										{section.body}
-									</p>
-								</div>
-							))}
-						</div>
-					</div>
-				</div>
-			)}
+							<div className="pr-10 pb-4 border-b border-line">
+								<p className="font-mono text-[10px] uppercase tracking-[0.18em] text-mute mb-1">
+									<span lang="ja">{legalContent.kanji}</span> ·{" "}
+									{legalContent.updated}
+								</p>
+								<h3
+									id="footer-legal-title"
+									className="font-sans font-bold text-xl tracking-tight text-ink"
+								>
+									{legalContent.title}
+								</h3>
+							</div>
+
+							<div className="mt-5 space-y-4">
+								{legalContent.sections.map((section) => (
+									<div key={section.heading} className="space-y-1">
+										<h4 className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink">
+											{section.heading}
+										</h4>
+										<p className="text-xs sm:text-sm text-mute leading-[1.7]">
+											{section.body}
+										</p>
+									</div>
+								))}
+							</div>
+						</motion.div>
+					</motion.div>
+				)}
+			</AnimatePresence>
 		</>
 	);
 }

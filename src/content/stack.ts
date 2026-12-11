@@ -151,7 +151,12 @@ const ICONS: Record<string, TechIcon> = {
 		onDark: "#60A5FA",
 		onLight: "#0055FF",
 	},
-	Lenis: { path: LENIS_PATH, onDark: "#FF98A2", onLight: "#D6285A" },
+	Lenis: {
+		path: LENIS_PATH,
+		src: "/lenis.png",
+		onDark: "#FF98A2",
+		onLight: "#D6285A",
+	},
 	Podman: { path: siPodman.path, onDark: "#C87AE0", onLight: "#7A2091" },
 	Git: { path: siGit.path, onDark: "#F85E4F", onLight: "#D42D1E" },
 	GitHub: { path: siGithub.path, onDark: "#FFFFFF", onLight: "#181717" },

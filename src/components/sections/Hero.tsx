@@ -197,7 +197,7 @@ export default function Hero() {
 						>
 							<a
 								className="btn p"
-								href="https://andrazero121.vercel.app/cv.pdf"
+								href="/CV-Diandra-Anursa-Syabandira.pdf"
 								target="_blank"
 								rel="noopener noreferrer"
 							>
